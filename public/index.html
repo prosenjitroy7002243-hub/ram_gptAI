@@ -141,6 +141,13 @@
     }
     .voice-top-btn:hover { background: #2d426b; }
 
+    .live-assistant-panel{position:fixed;right:14px;bottom:92px;z-index:60;width:min(330px,calc(100vw - 28px));padding:12px 14px;background:#111b2c;border:1px solid #35cde3;border-radius:18px;box-shadow:0 12px 36px #000b;display:none;align-items:center;gap:10px}
+    .live-assistant-panel.open{display:flex}.live-assistant-panel.minimized{display:none}
+    .live-assistant-status{flex:1;min-width:0;font-size:13px;color:#dceaff}.live-assistant-status small{display:block;color:#91a5c2;font-size:11px}
+    .live-assistant-panel button,.live-restore{border:0;border-radius:10px;background:#263a5b;color:#fff;padding:8px 10px;font-size:13px;cursor:pointer}
+    .live-restore{position:fixed;right:16px;bottom:100px;z-index:61;display:none;border-radius:999px;background:#173d56;border:1px solid #38dff0;padding:12px 15px}
+    .live-restore.show{display:block}.live-assistant-panel .live-end{background:#743247}
+    .live-assistant-panel .live-dot{width:9px;height:9px;border-radius:50%;background:#34d6a0;box-shadow:0 0 12px #34d6a0;flex-shrink:0}
     .history-backdrop {
       position: fixed;
       inset: 0;
@@ -873,6 +880,13 @@
       <button id="voicePopupCloseBtn" class="voice-top-btn" type="button" title="Close">✕</button>
     </div>
 
+    <div id="liveAssistantPanel" class="live-assistant-panel" role="status" aria-live="polite">
+      <span class="live-dot"></span><div class="live-assistant-status"><strong>RAM GPT Live Assistant</strong><small id="liveAssistantStatus">Connecting...</small></div>
+      <button id="liveMinimizeBtn" type="button" title="Minimize">—</button>
+      <button id="liveEndBtn" class="live-end" type="button" title="End voice">End</button>
+    </div>
+    <button id="liveRestoreBtn" class="live-restore" type="button">🎙 RAM GPT Live</button>
+
     <div id="historyBackdrop" class="history-backdrop">
       <aside class="history-panel" onclick="event.stopPropagation()">
         <div class="drawer-head">
@@ -1361,7 +1375,7 @@
     const hasInput = Boolean(promptEl.value.trim() || selectedFile);
     if (hasInput) {
       $("#sendBtn").classList.remove("hidden");
-      $("#liveBtn").classList.add("hidden");
+      $("#liveBtn").classList.remove("hidden");
     } else {
       $("#sendBtn").classList.add("hidden");
       $("#liveBtn").classList.remove("hidden");
@@ -1975,25 +1989,112 @@
     voiceModal.classList.remove("open");
   });
 
-  $("#liveBtn").addEventListener("click", () => {
-    if (ttsPlaying) {
-      pauseSpeechPlayback(true);
+  // Realtime speech-to-speech assistant (WebRTC). Voice runs independently from chat/photo uploads.
+  let livePc = null;
+  let liveDc = null;
+  let liveMicStream = null;
+  let liveAssistantActive = false;
+  let liveAssistantMinimized = false;
+  let liveAssistantReplyBuffer = "";
+  const livePanel = $("#liveAssistantPanel");
+  const liveStatus = $("#liveAssistantStatus");
+  const liveRestoreBtn = $("#liveRestoreBtn");
+
+  function setLiveStatus(text) { if (liveStatus) liveStatus.textContent = text; }
+  function showLivePanel() {
+    liveAssistantMinimized = false;
+    livePanel.classList.add("open");
+    livePanel.classList.remove("minimized");
+    liveRestoreBtn.classList.remove("show");
+  }
+  function minimizeLivePanel() {
+    liveAssistantMinimized = true;
+    livePanel.classList.remove("open");
+    livePanel.classList.add("minimized");
+    liveRestoreBtn.classList.add("show");
+  }
+  function sendLiveText(text) {
+    if (!liveDc || liveDc.readyState !== "open") return false;
+    liveDc.send(JSON.stringify({type:"conversation.item.create",item:{type:"message",role:"user",content:[{type:"input_text",text} ]}}));
+    liveDc.send(JSON.stringify({type:"response.create",response:{output_modalities:["audio"]}}));
+    return true;
+  }
+  function addLiveTranscript(role, text) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    const html = `<p>${escapeHTML(clean).replace(/\n/g,"<br>")}</p>`;
+    addMessage(role, html, clean, true);
+  }
+  async function startLiveAssistant() {
+    if (liveAssistantActive) { showLivePanel(); return; }
+    if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
+      addLiveTranscript("assistant", "Live voice ke liye updated browser aur microphone permission zaroori hai.");
       return;
     }
-
-    if (ttsPaused && ttsWords.length > 0) {
-      resumeSpeechPlayback();
-      return;
-    }
-
-    const lastBtn = [...document.querySelectorAll(".speak-btn")].pop() || null;
-    const lastAssistant = [...getActiveSession().messages]
-      .reverse()
-      .find(m => m.role === "assistant" && typeof m.raw === "string" && m.raw.trim());
-
-    const textToSpeak = lastAssistant?.raw || "RAM GPT ready hai.";
-    speakMessageText(cleanTextForSpeech(textToSpeak, null), lastBtn);
-  });
+    const btn = $("#liveBtn");
+    btn.disabled = true;
+    setLiveStatus("Microphone permission maang raha hai...");
+    showLivePanel();
+    try {
+      const tokenRes = await fetch("/api/realtime/session", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});
+      const tokenData = await tokenRes.json().catch(()=>({}));
+      if (!tokenRes.ok || !tokenData.client_secret) throw new Error(tokenData.error || "Realtime API key/configuration missing.");
+      liveMicStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      livePc = new RTCPeerConnection();
+      const audioEl = document.createElement("audio"); audioEl.autoplay = true; audioEl.playsInline = true; audioEl.style.display = "none"; document.body.appendChild(audioEl);
+      livePc.ontrack = e => { audioEl.srcObject = e.streams[0]; audioEl.play().catch(()=>{}); };
+      liveMicStream.getTracks().forEach(track => livePc.addTrack(track, liveMicStream));
+      liveDc = livePc.createDataChannel("oai-events");
+      liveDc.onopen = () => { liveAssistantActive = true; setLiveStatus("Live hai — bolkar baat karein, chat/photo bhi bhej sakte hain."); btn.classList.add("listening"); btn.title="Live voice active"; };
+      liveDc.onmessage = event => {
+        let data; try { data = JSON.parse(event.data); } catch (_) { return; }
+        if (data.type === "input_audio_buffer.speech_started") setLiveStatus("Aapki baat sun raha hoon...");
+        if (data.type === "input_audio_buffer.speech_stopped") setLiveStatus("Aapki baat samajh raha hoon...");
+        if (data.type === "conversation.item.input_audio_transcription.completed" && data.transcript) addLiveTranscript("user", data.transcript);
+        if (data.type === "response.output_audio_transcript.delta") liveAssistantReplyBuffer += data.delta || "";
+        if (data.type === "response.output_text.delta") liveAssistantReplyBuffer += data.delta || "";
+        if (data.type === "response.output_audio_transcript.done" || data.type === "response.output_text.done") {
+          if (liveAssistantReplyBuffer.trim()) { addLiveTranscript("assistant", liveAssistantReplyBuffer); liveAssistantReplyBuffer = ""; }
+        }
+        if (data.type === "response.done") {
+          if (liveAssistantReplyBuffer.trim()) { addLiveTranscript("assistant", liveAssistantReplyBuffer); liveAssistantReplyBuffer = ""; }
+          setLiveStatus("Live hai — aap bol sakte hain.");
+        }
+        if (data.type === "error") setLiveStatus(data.error?.message || "Voice error");
+      };
+      livePc.onconnectionstatechange = () => {
+        if (livePc && ["failed","disconnected","closed"].includes(livePc.connectionState)) setLiveStatus("Connection ruk gaya. Dobara Live start karein.");
+      };
+      const offer = await livePc.createOffer();
+      await livePc.setLocalDescription(offer);
+      const sdpRes = await fetch("https://api.openai.com/v1/realtime/calls", {method:"POST",headers:{Authorization:`Bearer ${tokenData.client_secret}`,"Content-Type":"application/sdp"},body:offer.sdp});
+      if (!sdpRes.ok) throw new Error(`Realtime connection failed (${sdpRes.status}): ${(await sdpRes.text()).slice(0,220)}`);
+      const answerSdp = await sdpRes.text();
+      await livePc.setRemoteDescription({type:"answer",sdp:answerSdp});
+    } catch (error) {
+      await stopLiveAssistant(false);
+      setLiveStatus(error.message || "Live voice start nahi hua.");
+      addLiveTranscript("assistant", "Live Voice Error: " + (error.message || "Unknown error"));
+    } finally { btn.disabled = false; }
+  }
+  async function stopLiveAssistant(hide = true) {
+    liveAssistantActive = false;
+    try { liveDc?.close(); } catch (_) {}
+    try { livePc?.close(); } catch (_) {}
+    liveDc = null; livePc = null;
+    if (liveMicStream) liveMicStream.getTracks().forEach(t => t.stop());
+    liveMicStream = null;
+    document.querySelectorAll("audio[autoplay]").forEach(a => { if (!a.controls) { a.pause(); a.srcObject = null; a.remove(); } });
+    $("#liveBtn").classList.remove("listening");
+    $("#liveBtn").title = "Start Live Voice";
+    if (hide) { livePanel.classList.remove("open"); liveRestoreBtn.classList.remove("show"); }
+    setLiveStatus("Voice session band hai.");
+  }
+  $("#liveBtn").addEventListener("click", () => liveAssistantActive ? stopLiveAssistant(true) : startLiveAssistant());
+  $("#liveMinimizeBtn").addEventListener("click", minimizeLivePanel);
+  liveRestoreBtn.addEventListener("click", showLivePanel);
+  $("#liveEndBtn").addEventListener("click", () => stopLiveAssistant(true));
+  window.addEventListener("pagehide", () => { if (liveMicStream) liveMicStream.getTracks().forEach(t => t.stop()); });
 
   function escapeHTML(s) {
     return String(s).replace(/[&<>"']/g, c => ({
@@ -2525,6 +2626,13 @@ Do not answer in a different language.
 
     const currentFile = selectedFile;
     const currentDataUrl = selectedDataUrl;
+    if (liveAssistantActive && !currentFile && text.trim() && liveDc?.readyState === "open") {
+      promptEl.value = ""; promptEl.style.height = "auto";
+      addLiveTranscript("user", text.trim());
+      if (!sendLiveText(text.trim())) addLiveTranscript("assistant", "Text voice session tak nahi pahunch saka. Dobara bhejein.");
+      syncActionButtons();
+      return;
+    }
     const currentMode = MODE_ORDER.includes(mode) ? mode : "chat";
     const sess = getActiveSession();
 
