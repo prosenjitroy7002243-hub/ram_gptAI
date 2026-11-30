@@ -109,8 +109,43 @@ app.get("/api/health", (req, res) => {
     visionModel: getVisionModel(),
     hasGroqKey: Boolean(getGroqKey()),
     hasHfToken: Boolean((process.env.HF_TOKEN || "").trim()),
-    hasOpenAiKey: Boolean((process.env.OPENAI_API_KEY || "").trim())
+    hasOpenAiKey: Boolean((process.env.OPENAI_API_KEY || "").trim()),
+    hasRealtimeVoice: Boolean((process.env.OPENAI_API_KEY || "").trim())
   });
+});
+
+app.post("/api/realtime/session", async (req, res) => {
+  try {
+    const apiKey = (process.env.OPENAI_API_KEY || "").trim();
+    if (!apiKey) return res.status(400).json({ error: "OPENAI_API_KEY missing. Render Environment mein OpenAI API key add karein." });
+    const model = (process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2.1").trim();
+    const voice = (process.env.OPENAI_REALTIME_VOICE || "marin").trim();
+    const response = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        expires_after: { anchor: "created_at", seconds: 600 },
+        session: {
+          type: "realtime",
+          model,
+          instructions: "You are RAM GPT, a warm, helpful, natural voice assistant created by Ram Bhai. Speak in the language the user uses. If the user speaks Roman Hindi, reply naturally in Hindi. Be concise but useful. Let the user interrupt you naturally. Do not claim to be human.",
+          audio: {
+            input: { noise_reduction: { type: "near_field" }, transcription: { model: "gpt-4o-mini-transcribe" }, turn_detection: { type: "server_vad", create_response: true, interrupt_response: true } },
+            output: { voice, speed: 1.0 }
+          }
+        }
+      }),
+      signal: AbortSignal.timeout(20000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return res.status(response.status).json({ error: data.error?.message || `OpenAI Realtime API ${response.status}` });
+    const secret = data.value || data.client_secret?.value;
+    if (!secret) return res.status(502).json({ error: "OpenAI ne temporary client secret return nahi kiya." });
+    res.json({ client_secret: secret, expires_at: data.expires_at, model: data.session?.model || model });
+  } catch (error) {
+    console.error("[REALTIME SESSION ERROR]", error?.message || error);
+    res.status(500).json({ error: error?.message || "Realtime session create nahi hua." });
+  }
 });
 
 app.post("/api/chat", async (req, res) => {
