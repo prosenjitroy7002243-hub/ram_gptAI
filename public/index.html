@@ -141,6 +141,99 @@
     }
     .voice-top-btn:hover { background: #2d426b; }
 
+    /* Gemini Live Assistant Overlay */
+    .live-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, #16264d 0%, #070a12 75%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 20px 42px;
+      z-index: 60;
+    }
+    .live-overlay.open { display: flex; }
+    .live-top-bar {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .live-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 232, 255, 0.14);
+      border: 1px solid rgba(56, 232, 255, 0.4);
+      color: #6ceeff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .live-orb-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      text-align: center;
+      max-width: 480px;
+    }
+    .live-orb {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #48e5ff, #7c5cff 65%, #181d38);
+      box-shadow: 0 0 45px rgba(56, 232, 255, 0.55), 0 0 85px rgba(124, 92, 255, 0.4);
+      transition: transform 0.25s ease;
+    }
+    .live-orb.listening {
+      animation: orbPulse 1.1s ease-in-out infinite;
+    }
+    .live-orb.speaking {
+      background: radial-gradient(circle at 30% 30%, #31d69a, #28d7e5 65%, #142b3b);
+      box-shadow: 0 0 55px rgba(49, 214, 154, 0.7);
+      animation: orbSpeak 0.65s ease-in-out infinite;
+    }
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    @keyframes orbSpeak {
+      0%, 100% { transform: scale(1.03); }
+      50% { transform: scale(1.18); }
+    }
+    .live-status-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f0f6ff;
+    }
+    .live-caption-text {
+      font-size: 14px;
+      color: #a8b9d4;
+      min-height: 44px;
+      line-height: 1.5;
+    }
+    .live-controls {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .live-ctrl-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 0;
+      font-size: 22px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: #1d2b47;
+    }
+    .live-ctrl-btn.end {
+      background: #ff4d6d;
+    }
+
     .history-backdrop {
       position: fixed;
       inset: 0;
@@ -872,6 +965,23 @@
       <button id="voicePopupCloseBtn" class="voice-top-btn" type="button" title="Close">✕</button>
     </div>
 
+    <!-- Gemini Style Live Voice Assistant Overlay -->
+    <div id="liveOverlay" class="live-overlay" role="dialog" aria-label="RAM GPT Live Voice">
+      <div class="live-top-bar">
+        <span class="live-badge">✨ RAM GPT Live Assistant</span>
+        <button id="liveCloseTopBtn" class="drawer-close" type="button">✕</button>
+      </div>
+      <div class="live-orb-wrap">
+        <div id="liveOrb" class="live-orb"></div>
+        <div id="liveStatusText" class="live-status-text">Namaste Ram Bhai! Boliye, main sun raha hoon...</div>
+        <div id="liveCaptionText" class="live-caption-text">Aap Hindi ya English mein kuch bhi pooch sakte hain.</div>
+      </div>
+      <div class="live-controls">
+        <button id="liveMicManualBtn" class="live-ctrl-btn" type="button" title="Speak Now">🎙️</button>
+        <button id="liveEndBtn" class="live-ctrl-btn end" type="button" title="End Live">✕</button>
+      </div>
+    </div>
+
     <div id="historyBackdrop" class="history-backdrop">
       <aside class="history-panel" onclick="event.stopPropagation()">
         <div class="drawer-head">
@@ -991,7 +1101,7 @@
           <button id="plusBtn" class="plus-btn" type="button" title="Menu">+</button>
           <textarea id="prompt" rows="1" placeholder="Ask RAM GPT..."></textarea>
           <button id="micBtn" class="circle-action" type="button" title="Voice Input">🎙️</button>
-          <button id="liveBtn" class="live-pill active-wave" type="button" title="Voice">
+          <button id="liveBtn" class="live-pill active-wave" type="button" title="Live Voice Assistant">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
               <line x1="6" y1="9" x2="6" y2="15"></line>
               <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -1050,6 +1160,12 @@
   const voicePopupToggleBtn = $("#voicePopupToggleBtn");
   const voicePopupCloseBtn = $("#voicePopupCloseBtn");
 
+  // Live Assistant Elements
+  const liveOverlay = $("#liveOverlay");
+  const liveOrb = $("#liveOrb");
+  const liveStatusText = $("#liveStatusText");
+  const liveCaptionText = $("#liveCaptionText");
+
   const camModal = $("#camModal");
   const camVideo = $("#camVideo");
   let camStream = null;
@@ -1066,19 +1182,18 @@
   let isRecognizing = false;
   let cachedVoices = [];
 
-  let ttsWords = [];
-  let ttsWordIndex = 0;
-  let ttsCurrentUtterance = null;
+  // Bulletproof Chunked TTS State
+  let ttsChunks = [];
+  let ttsChunkIndex = 0;
   let ttsCurrentText = "";
   let ttsPaused = false;
   let ttsPlaying = false;
   let ttsCurrentButton = null;
   let ttsPlaybackToken = 0;
+  let ttsKeepAliveTimer = null;
   let ttsWatchdog = null;
-  let ttsSpeakDelayTimer = null;
-  let ttsStartedAt = 0;
-  let ttsBaseWordAtStart = 0;
-  let ttsBoundarySeen = false;
+  let autoVoiceEnabled = true;
+  let isLiveAssistantActive = false;
 
   let leftChatSession = false;
 
@@ -1528,39 +1643,110 @@
   }
   $("#removeAttachment").addEventListener("click", clearAttachment);
 
-  $("#micBtn").addEventListener("click", () => {
+  // ==========================================
+  // 1. SMART SPEECH RECOGNITION (MIC + LIVE)
+  // ==========================================
+  function startVoiceListening(autoSendInLive = false) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) return;
-    if (isRecognizing && recognition) {
-      recognition.stop();
+    if (!SpeechRec) {
+      if (isLiveAssistantActive) {
+        liveStatusText.textContent = "Aapke browser mein voice input supported nahi hai.";
+      }
       return;
     }
+
+    stopSpeechPlayback(false);
+
+    if (isRecognizing && recognition) {
+      try { recognition.stop(); } catch (_) {}
+      return;
+    }
+
     recognition = new SpeechRec();
     recognition.lang = "hi-IN";
-    recognition.interimResults = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    let finalTranscript = "";
+
     recognition.onstart = () => {
       isRecognizing = true;
       $("#micBtn").classList.add("listening");
+      if (isLiveAssistantActive) {
+        liveOrb.className = "live-orb listening";
+        liveStatusText.textContent = "Sun raha hoon... Boliye Ram Bhai";
+      }
     };
+
     recognition.onresult = event => {
-      const transcript = event.results?.[0]?.[0]?.transcript || "";
-      if (transcript) {
-        promptEl.value = (promptEl.value + " " + transcript).trim();
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const txt = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += txt + " ";
+        } else {
+          interim += txt;
+        }
+      }
+      const combined = (finalTranscript || interim).trim();
+      if (isLiveAssistantActive && combined) {
+        liveCaptionText.textContent = `"${combined}"`;
+      } else if (finalTranscript.trim()) {
+        promptEl.value = (promptEl.value + " " + finalTranscript).trim();
         promptEl.style.height = "auto";
         promptEl.style.height = Math.min(promptEl.scrollHeight, 92) + "px";
         syncActionButtons();
       }
     };
+
     recognition.onend = () => {
       isRecognizing = false;
       $("#micBtn").classList.remove("listening");
+      const spokenQuery = finalTranscript.trim();
+
+      if (isLiveAssistantActive) {
+        liveOrb.className = "live-orb";
+        if (spokenQuery) {
+          liveStatusText.textContent = "Soch raha hoon...";
+          promptEl.value = spokenQuery;
+          sendMessage(true);
+        } else {
+          liveStatusText.textContent = "Kuch sunai nahi diya, mic dabakar phir bolein";
+        }
+      }
     };
+
     recognition.onerror = () => {
       isRecognizing = false;
       $("#micBtn").classList.remove("listening");
+      if (isLiveAssistantActive) {
+        liveOrb.className = "live-orb";
+        liveStatusText.textContent = "Mic ready hai, bolne ke liye mic icon dabayein";
+      }
     };
-    recognition.start();
+
+    try {
+      recognition.start();
+    } catch (_) {}
+  }
+
+  $("#micBtn").addEventListener("click", () => {
+    // Unlock audio engine on user tap
+    unlockSpeechEngine();
+    startVoiceListening(false);
   });
+
+  // ==========================================
+  // 2. BULLETPROOF CHUNKED TTS + CUTE MALE VOICE
+  // ==========================================
+  function unlockSpeechEngine() {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      const silent = new SpeechSynthesisUtterance(" ");
+      silent.volume = 0;
+      window.speechSynthesis.speak(silent);
+    } catch (_) {}
+  }
 
   function loadSpeechVoices() {
     if (!("speechSynthesis" in window)) return [];
@@ -1576,12 +1762,16 @@
     };
   }
 
-  function pickVoiceForLang(langCode) {
+  // Cute, natural, smart Male Voice selector
+  function pickMaleVoiceForLang(langCode) {
     const voices = loadSpeechVoices();
     if (!voices.length) return null;
 
-    const sweetClearKeywords = ["google", "india", "hindi", "aditi", "neerja", "lekha", "kavya", "simran", "ravi", "rishi"];
-    const harshOrNasalKeywords = ["espeak", "compact", "robot"];
+    const maleKeywords = ["male", "ravi", "rishi", "hemant", "madhur", "prabhat", "guy", "david", "mark", "andrew", "brian", "daniel", "arjun", "man"];
+    const femaleKeywords = ["female", "aditi", "neerja", "lekha", "kavya", "simran", "swara", "zira", "aria", "jenny", "woman", "girl"];
+    const qualityKeywords = ["google", "neural", "natural", "online", "india", "hindi"];
+    const badKeywords = ["espeak", "compact"];
+
     const lowerLang = String(langCode || "hi-IN").toLowerCase();
     const basePrefix = lowerLang.split("-")[0];
 
@@ -1590,15 +1780,21 @@
       const lang = String(v.lang || "").toLowerCase();
       let score = 0;
 
-      if (lang === lowerLang) score += 20;
-      else if (lang.startsWith(basePrefix)) score += 12;
-      else if (lang.includes("in")) score += 8;
+      if (lang === lowerLang) score += 25;
+      else if (lang.startsWith(basePrefix)) score += 16;
+      else if (lang.includes("in")) score += 10;
 
-      for (const kw of sweetClearKeywords) {
-        if (name.includes(kw)) score += 7;
+      for (const mk of maleKeywords) {
+        if (name.includes(mk)) score += 22;
       }
-      for (const bkw of harshOrNasalKeywords) {
-        if (name.includes(bkw)) score -= 12;
+      for (const fk of femaleKeywords) {
+        if (name.includes(fk)) score -= 25;
+      }
+      for (const qk of qualityKeywords) {
+        if (name.includes(qk)) score += 8;
+      }
+      for (const bk of badKeywords) {
+        if (name.includes(bk)) score -= 30;
       }
 
       return { voice: v, score };
@@ -1608,56 +1804,88 @@
     return scored[0]?.voice || voices[0];
   }
 
-  function stripEmojisAndSymbols(str) {
-    return String(str || "")
-      .replace(/```[\s\S]*?```/g, " ")
+  // Converts ANY text (including code blocks & huge replies) into natural readable speech
+  function prepareTextForSpeech(rawText, containerEl) {
+    let source = String(rawText || "").trim();
+    if (!source && containerEl) {
+      source = containerEl.innerText || containerEl.textContent || "";
+    }
+
+    // Replace huge code blocks with a smart spoken summary + readable lines
+    source = source.replace(/```([a-zA-Z0-9_+#.-]*)\n?([\s\S]*?)```/g, (_, lang, codeBody) => {
+      const langName = lang ? `${lang} code` : "code";
+      const lines = String(codeBody || "").trim().split("\n").filter(Boolean);
+      if (lines.length > 6) {
+        return `. Yahan ${langName} diya gaya hai, jisme kul ${lines.length} lines hain. `;
+      }
+      return `. ${langName}: ${lines.join(", ")}. `;
+    });
+
+    // Clean markdown symbols and emojis so voice sounds smooth & human
+    source = source
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F900}-\u{1F9FF}\u{1F600}-\u{1F64F}]/gu, " ")
       .replace(/[#*`_~|•■□▪▫◆◇▲▼►◄→←↑↓]+/g, " ")
+      .replace(/https?:\/\/\S+/g, "link")
       .replace(/\s+/g, " ")
       .trim();
+
+    return source || "Ji boliye, main sun raha hoon.";
   }
 
-  function cleanTextForSpeech(rawText, containerEl) {
-    let textFromDom = "";
-    if (containerEl) {
-      const clone = containerEl.cloneNode(true);
-      clone.querySelectorAll("pre, .msg-actions, .code-head, .media-card").forEach(el => el.remove());
-      textFromDom = clone.innerText || clone.textContent || "";
+  // Splits ANY small or massive text into safe 150-char chunks so mobile Chrome NEVER freezes
+  function splitIntoSpeechChunks(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return [];
+
+    // Split by sentence endings first
+    const sentences = clean.match(/[^.!?।\n]+[.!?।\n]*/g) || [clean];
+    const chunks = [];
+
+    for (let s of sentences) {
+      s = s.trim();
+      if (!s) continue;
+      if (s.length <= 155) {
+        chunks.push(s);
+      } else {
+        // Further split long sentences by comma or word boundary
+        const words = s.split(/\s+/);
+        let current = "";
+        for (const w of words) {
+          if ((current + " " + w).trim().length > 150) {
+            if (current.trim()) chunks.push(current.trim());
+            current = w;
+          } else {
+            current = (current + " " + w).trim();
+          }
+        }
+        if (current.trim()) chunks.push(current.trim());
+      }
     }
-    const preferred = String(rawText || "").trim().length >= String(textFromDom || "").trim().length
-      ? (rawText || textFromDom || "")
-      : (textFromDom || rawText || "");
-    const result = stripEmojisAndSymbols(preferred);
-    return result.trim() || "Hello.";
+    return chunks.length ? chunks : [clean.slice(0, 150)];
   }
 
   function detectSpeechLang(text) {
     if (/[\u0900-\u097F]/.test(text)) return "hi-IN";
-    if (/\b(kya|hai|hain|main|tum|mera|meri|kar|karo|karna|nahi|haan|bhai|achha|theek|samajh|batao|dekho|sunao|namaste)\b/i.test(text)) {
+    if (/\b(kya|hai|hain|main|tum|mera|meri|kar|karo|karna|nahi|haan|bhai|achha|theek|samajh|batao|dekho|sunao|namaste|kaise|ho|ji)\b/i.test(text)) {
       return "hi-IN";
     }
     return "en-IN";
   }
 
-  function tokenizeSpeechWords(cleanText) {
-    const words = String(cleanText || "").trim().split(/\s+/).filter(Boolean);
-    return words.length ? words : ["Hello."];
-  }
-
   function clearSpeechTimers() {
+    if (ttsKeepAliveTimer) {
+      clearInterval(ttsKeepAliveTimer);
+      ttsKeepAliveTimer = null;
+    }
     if (ttsWatchdog) {
       clearTimeout(ttsWatchdog);
       ttsWatchdog = null;
-    }
-    if (ttsSpeakDelayTimer) {
-      clearTimeout(ttsSpeakDelayTimer);
-      ttsSpeakDelayTimer = null;
     }
   }
 
   function setVoicePopupState(isOpen, paused = false) {
     ttsPaused = paused;
-    if (isOpen) {
+    if (isOpen && !isLiveAssistantActive) {
       voiceTopPopup.classList.add("open");
       voicePopupToggleBtn.textContent = paused ? "▶" : "▮▮";
     } else {
@@ -1667,47 +1895,30 @@
   }
 
   function resetVisualSpeakState() {
-    if (!autoVoiceEnabled) {
-      $("#liveBtn")?.classList.remove("active-wave");
-    }
     document.querySelectorAll(".speak-btn").forEach(btn => {
       btn.classList.remove("speaking");
       btn.innerHTML = SPEAKER_SVG;
     });
-  }
-
-  function updateEstimatedWordIndexOnPause() {
-    if (ttsBoundarySeen || !ttsWords.length || ttsWords.length <= 2) return;
-    if (ttsStartedAt > 0) {
-      const elapsedMs = Math.max(0, Date.now() - ttsStartedAt);
-      const estimatedPassed = Math.floor(elapsedMs / 500);
-      ttsWordIndex = Math.min(
-        ttsWords.length - 1,
-        Math.max(ttsWordIndex, ttsBaseWordAtStart + estimatedPassed)
-      );
+    if (isLiveAssistantActive && !isRecognizing) {
+      liveOrb.className = "live-orb";
     }
   }
 
   function stopSpeechPlayback(resetPosition = false) {
     ttsPlaybackToken++;
     clearSpeechTimers();
-
     try {
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
     } catch (_) {}
 
-    ttsCurrentUtterance = null;
     ttsPlaying = false;
     ttsPaused = false;
-    ttsStartedAt = 0;
 
     if (resetPosition) {
-      ttsWords = [];
-      ttsWordIndex = 0;
-      ttsBaseWordAtStart = 0;
-      ttsBoundarySeen = false;
+      ttsChunks = [];
+      ttsChunkIndex = 0;
       ttsCurrentText = "";
       ttsCurrentButton = null;
     }
@@ -1717,224 +1928,195 @@
   }
 
   function pauseSpeechPlayback(showPopup = true) {
-    if (!("speechSynthesis" in window)) return false;
-
-    if (ttsPlaying) {
-      updateEstimatedWordIndexOnPause();
-    }
-
+    if (!("speechSynthesis" in window)) return;
     ttsPlaybackToken++;
     clearSpeechTimers();
-
     try {
       window.speechSynthesis.cancel();
     } catch (_) {}
-
-    ttsCurrentUtterance = null;
     ttsPlaying = false;
     ttsPaused = true;
-    ttsStartedAt = 0;
-
     resetVisualSpeakState();
     setVoicePopupState(showPopup, true);
-
-    return true;
   }
 
   function resumeSpeechPlayback() {
-    if (!("speechSynthesis" in window)) return false;
-    if (!ttsWords.length) return false;
-    startPlaybackFromWord(ttsWordIndex, ttsCurrentButton);
-    return true;
+    if (!ttsChunks.length) return;
+    playChunkAt(ttsChunkIndex, ttsCurrentButton);
   }
 
-  function startPlaybackFromWord(startIdx, btnEl) {
+  function playChunkAt(index, btnEl) {
     if (!("speechSynthesis" in window)) return;
-    if (!ttsWords.length) return;
+    if (index >= ttsChunks.length) {
+      // All chunks finished!
+      clearSpeechTimers();
+      ttsPlaying = false;
+      ttsPaused = false;
+      ttsChunkIndex = 0;
+      resetVisualSpeakState();
+      setVoicePopupState(false, false);
+
+      // If Gemini Live Assistant is open, automatically start listening to user next!
+      if (isLiveAssistantActive) {
+        liveStatusText.textContent = "Aapki baari... Boliye";
+        setTimeout(() => {
+          if (isLiveAssistantActive && !ttsPlaying) {
+            startVoiceListening(true);
+          }
+        }, 350);
+      }
+      return;
+    }
 
     clearSpeechTimers();
     const token = ++ttsPlaybackToken;
-
-    const safeStart = Math.max(0, Math.min(Number(startIdx) || 0, ttsWords.length - 1));
-    ttsWordIndex = safeStart;
-    ttsBaseWordAtStart = safeStart;
-    ttsBoundarySeen = false;
+    ttsChunkIndex = index;
     ttsCurrentButton = btnEl || ttsCurrentButton;
-
-    const remainingWords = ttsWords.slice(safeStart);
-    let phrase = remainingWords.join(" ").trim() || ttsWords[ttsWords.length - 1] || "Hello.";
-
-    if (phrase.length <= 16 && !/[.!?।]$/.test(phrase)) {
-      phrase = `${phrase}.`;
-    }
-
-    try {
-      window.speechSynthesis.cancel();
-    } catch (_) {}
-
     ttsPlaying = true;
     ttsPaused = false;
-    ttsStartedAt = Date.now();
+
     resetVisualSpeakState();
     setVoicePopupState(true, false);
 
     if (ttsCurrentButton) {
       ttsCurrentButton.classList.add("speaking");
-    } else {
-      $("#liveBtn")?.classList.add("active-wave");
+    }
+    if (isLiveAssistantActive) {
+      liveOrb.className = "live-orb speaking";
+      liveStatusText.textContent = "RAM GPT bol raha hai...";
     }
 
+    const phrase = ttsChunks[index];
     const lang = detectSpeechLang(phrase);
-    const voice = pickVoiceForLang(lang);
+    const voice = pickMaleVoiceForLang(lang);
+
     const utter = new SpeechSynthesisUtterance(phrase);
-    ttsCurrentUtterance = utter;
     utter.lang = lang;
     if (voice) utter.voice = voice;
-    utter.rate = phrase.length <= 16 ? 0.92 : 0.98;
-    utter.pitch = 1.05;
+
+    // Cute, warm, natural male voice tuning
+    utter.rate = 0.97;
+    utter.pitch = 0.94;
     utter.volume = 1.0;
 
-    let finished = false;
-    let speechStarted = false;
-
-    function finishAll() {
-      if (finished || token !== ttsPlaybackToken) return;
-      finished = true;
+    let movedNext = false;
+    const goNext = () => {
+      if (movedNext || token !== ttsPlaybackToken) return;
+      movedNext = true;
       clearSpeechTimers();
-      ttsCurrentUtterance = null;
-      ttsPlaying = false;
-      ttsPaused = false;
-      ttsStartedAt = 0;
-      ttsWordIndex = 0;
-      ttsBaseWordAtStart = 0;
-      ttsBoundarySeen = false;
-      resetVisualSpeakState();
-      setVoicePopupState(false, false);
-    }
-
-    utter.onstart = function() {
-      if (token !== ttsPlaybackToken) return;
-      speechStarted = true;
-      ttsStartedAt = Date.now();
+      playChunkAt(index + 1, ttsCurrentButton);
     };
 
-    utter.onboundary = function(event) {
-      if (token !== ttsPlaybackToken) return;
-      if (typeof event.charIndex === "number") {
-        ttsBoundarySeen = true;
-        const spokenSub = phrase.slice(0, event.charIndex + 1);
-        const wordsPassedInPhrase = spokenSub.trim() ? spokenSub.trim().split(/\s+/).length - 1 : 0;
-        const nextWord = safeStart + Math.max(0, wordsPassedInPhrase);
-        ttsWordIndex = Math.min(ttsWords.length - 1, Math.max(ttsWordIndex, nextWord));
-      }
+    utter.onend = goNext;
+    utter.onerror = (e) => {
+      if (e && (e.error === "canceled" || e.error === "interrupted")) return;
+      goNext();
     };
 
-    utter.onend = function() {
+    // Chrome Android bug workaround: keep speechSynthesis alive every 4s
+    ttsKeepAliveTimer = setInterval(() => {
       if (token !== ttsPlaybackToken) return;
-      finishAll();
-    };
-
-    utter.onerror = function(event) {
-      if (token !== ttsPlaybackToken) return;
-      if (event && (event.error === "canceled" || event.error === "interrupted")) {
-        clearSpeechTimers();
-        return;
-      }
-      finishAll();
-    };
-
-    const maxDurationMs = Math.max(7500, remainingWords.length * 850 + 2500);
-    ttsWatchdog = setTimeout(() => {
-      if (token !== ttsPlaybackToken || finished) return;
-      if (speechStarted && !window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-        finishAll();
-      }
-    }, maxDurationMs);
-
-    ttsSpeakDelayTimer = setTimeout(() => {
-      if (token !== ttsPlaybackToken || finished) return;
-      try {
+      if (window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
-        window.speechSynthesis.speak(utter);
-      } catch (_) {
-        finishAll();
       }
-    }, 55);
+    }, 4000);
+
+    // Safety watchdog so a stuck chunk never blocks the rest of the text
+    const safetyMs = Math.max(4500, phrase.length * 110);
+    ttsWatchdog = setTimeout(() => {
+      if (token === ttsPlaybackToken && !movedNext) {
+        goNext();
+      }
+    }, safetyMs);
+
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      goNext();
+    }
   }
 
-  let autoVoiceEnabled = true;
+  function speakTextReliable(rawOrDomText, btnEl = null) {
+    if (!("speechSynthesis" in window)) return;
+    const clean = prepareTextForSpeech(rawOrDomText, null);
+    if (!clean) return;
+
+    // Only cancel if already speaking/pending (avoids Chrome Android freeze)
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+
+    ttsPlaybackToken++;
+    clearSpeechTimers();
+    ttsCurrentText = clean;
+    ttsChunks = splitIntoSpeechChunks(clean);
+    ttsChunkIndex = 0;
+    ttsCurrentButton = btnEl || null;
+
+    playChunkAt(0, btnEl);
+  }
 
   function speakFullAiReply(rawOrDomText, btnEl = null) {
-    if (!autoVoiceEnabled || !("speechSynthesis" in window)) return;
-    const spoken = cleanTextForSpeech(rawOrDomText, null);
-    if (!spoken) return;
-    stopSpeechPlayback(true);
-    ttsCurrentText = spoken;
-    ttsWords = tokenizeSpeechWords(spoken);
-    ttsWordIndex = 0;
-    ttsBaseWordAtStart = 0;
-    ttsBoundarySeen = false;
-    ttsCurrentButton = btnEl || null;
-    startPlaybackFromWord(0, btnEl);
+    if (!autoVoiceEnabled && !isLiveAssistantActive) return;
+    speakTextReliable(rawOrDomText, btnEl);
   }
 
   function speakMessageText(text, btnEl) {
-    if (!("speechSynthesis" in window)) return;
-
-    const clean = stripEmojisAndSymbols(text || "").trim() || "Hello.";
+    const clean = prepareTextForSpeech(text, null);
 
     if (ttsPlaying && ttsCurrentText === clean && (!btnEl || btnEl === ttsCurrentButton)) {
       pauseSpeechPlayback(true);
       return;
     }
 
-    if (ttsCurrentText === clean && ttsWords.length > 0 && ttsWordIndex < ttsWords.length) {
+    if (ttsPaused && ttsCurrentText === clean && ttsChunks.length > 0) {
       ttsCurrentButton = btnEl || ttsCurrentButton;
-      startPlaybackFromWord(ttsWordIndex, btnEl);
+      resumeSpeechPlayback();
       return;
     }
 
-    stopSpeechPlayback(true);
-    ttsCurrentText = clean;
-    ttsWords = tokenizeSpeechWords(clean);
-    ttsWordIndex = 0;
-    ttsBaseWordAtStart = 0;
-    ttsBoundarySeen = false;
-    ttsCurrentButton = btnEl || null;
-    startPlaybackFromWord(0, btnEl);
+    speakTextReliable(clean, btnEl);
   }
 
   voicePopupToggleBtn.addEventListener("click", () => {
-    if (!("speechSynthesis" in window)) return;
     if (ttsPlaying) {
       pauseSpeechPlayback(true);
-    } else if (ttsWords.length > 0) {
+    } else if (ttsChunks.length > 0) {
       resumeSpeechPlayback();
     }
   });
 
   voicePopupCloseBtn.addEventListener("click", () => {
-    pauseSpeechPlayback(false);
+    stopSpeechPlayback(true);
   });
 
-  $("#liveBtn").addEventListener("click", () => {
-    if (ttsPlaying) {
-      pauseSpeechPlayback(true);
-      return;
+  // ==========================================
+  // 3. GEMINI-STYLE LIVE ASSISTANT BUTTON
+  // ==========================================
+  function openLiveAssistant() {
+    unlockSpeechEngine();
+    stopSpeechPlayback(true);
+    isLiveAssistantActive = true;
+    liveOverlay.classList.add("open");
+    liveCaptionText.textContent = "Aap Hindi ya English mein kuch bhi pooch sakte hain.";
+    speakTextReliable("Namaste Ram Bhai! Boliye, main aapki kya madad kar sakta hoon?", null);
+  }
+
+  function closeLiveAssistant() {
+    isLiveAssistantActive = false;
+    liveOverlay.classList.remove("open");
+    if (isRecognizing && recognition) {
+      try { recognition.stop(); } catch (_) {}
     }
+    stopSpeechPlayback(true);
+  }
 
-    if (ttsPaused && ttsWords.length > 0) {
-      resumeSpeechPlayback();
-      return;
-    }
-
-    const lastBtn = [...document.querySelectorAll(".speak-btn")].pop() || null;
-    const lastAssistant = [...getActiveSession().messages]
-      .reverse()
-      .find(m => m.role === "assistant" && typeof m.raw === "string" && m.raw.trim());
-
-    const textToSpeak = lastAssistant?.raw || "RAM GPT ready hai.";
-    speakMessageText(cleanTextForSpeech(textToSpeak, null), lastBtn);
+  $("#liveBtn").addEventListener("click", openLiveAssistant);
+  $("#liveCloseTopBtn").addEventListener("click", closeLiveAssistant);
+  $("#liveEndBtn").addEventListener("click", closeLiveAssistant);
+  $("#liveMicManualBtn").addEventListener("click", () => {
+    unlockSpeechEngine();
+    startVoiceListening(true);
   });
 
   function escapeHTML(s) {
@@ -2008,11 +2190,12 @@
   messagesEl.addEventListener("click", async e => {
     const speakBtn = e.target.closest(".speak-btn");
     if (speakBtn) {
+      unlockSpeechEngine();
       const bubble = speakBtn.closest(".bubble");
       const contentBox = bubble?.querySelector(".content");
       const articleEl = speakBtn.closest(".msg");
       const rawStored = articleEl?.dataset?.raw || "";
-      const spokenText = cleanTextForSpeech(rawStored, contentBox);
+      const spokenText = prepareTextForSpeech(rawStored, contentBox);
       speakMessageText(spokenText, speakBtn);
       return;
     }
@@ -2377,7 +2560,6 @@ startxref
     } catch { return raw.slice(0, 220) || fallback; }
   }
 
-
   function isPhotoEditRequest(text) {
     const q = String(text || "").toLowerCase();
     return /(edit|change|replace|remove|erase|add|put|make|create|background|face|hair|dress|shirt|clothes|kapde|kapda|chehra|चेहरा|फोटो एडिट|बैकग्राउंड|हटा|हटाओ|जोड़|जोड़ो|बदलो|बदल दो|बना दो|लगा दो|पीछे|पिछला|फेस)/i.test(q);
@@ -2441,72 +2623,29 @@ startxref
     return await requestDirectOpenAiPhotoEdit(file, promptText);
   }
 
-  async function sendMessage() {
+  async function sendMessage(fromLiveVoice = false) {
     if (busy) return;
+    unlockSpeechEngine();
     const text = promptEl.value.trim();
     const hasFile = Boolean(selectedFile);
     if (!text && !hasFile) return;
 
     const creatorRegex = /(?:who\s+(?:made|created|built|developed)\s+you|who\s+is\s+your\s+(?:creator|developer|owner|maker)|who\s+are\s+you\s+made\s+by|your\s+creator|your\s+developer|your\s+maker|creator\s+name|owner\s+kaun\s+hai|kisne\s+(?:bhi\s+)?(?:banaya|banaaya)|tumko\s+kisne\s+banaya|tumhe\s+kisne\s+banaya|tujhe\s+kisne\s+banaya|aapko\s+kisne\s+banaya|banane\s+wala\s+kaun\s+hai|tumhara\s+creator\s+kaun\s+hai|তোমাকে\s+কে\s+বানিয়েছে|তোমাকে\s+কে\s+তৈরি\s+করেছে|تمہیں\s+کس\s+نے\s+بنایا|من\s+صنعك|من\s+خلقك|кто\s+тебя\s+создал|quien\s+te\s+creo|qui\s+t'a\s+créé|chi\s+ti\s+ha\s+creato|wer\s+hat\s+dich\s+erschaffen|谁创造了你|誰創造了你|あなたを作ったのは誰|누가\s+너를\s+만들었|तुम्हें\s+किसने\s+बनाया|तुम्हारा\s+निर्माता\s+कौन\s+है)/i;
 
-if (!hasFile && creatorRegex.test(text)) {
+    if (!hasFile && creatorRegex.test(text)) {
+      const replyText = `🌟 **RAM GPT – MY CREATOR** 🌟\n\n❤️ My creator is **RAM BHAI**.\n👑 Ram Bhai is the creator and developer of RAM GPT.\n🚀 I am RAM GPT, an AI assistant developed by Ram Bhai.\n📲 Telegram DM: @Indian_Hacker_rAM`;
 
-    const replyText = `
-🌟 **RAM GPT – MY CREATOR** 🌟
+      promptEl.value = "";
+      promptEl.style.height = "auto";
+      syncActionButtons();
 
-❤️ My creator is **RAM BHAI**.
-
-👑 Ram Bhai is the creator and developer of RAM GPT.
-
-💻 He designed the concept, identity, interface and custom system of RAM GPT.
-
-🚀 **MY IDENTITY**
-I am RAM GPT, an AI assistant developed by Ram Bhai.
-
-📲 **CONTACT MY CREATOR**
-Telegram DM: @Indian_Hacker_rAM
-
-💎 Proud to be RAM GPT!
-`;
-
-    promptEl.value = "";
-    promptEl.style.height = "auto";
-    syncActionButtons();
-
-    addMessage("user", `<p>${escapeHTML(text)}</p>`, text, true);
-
-    const languageInstruction = `
-IMPORTANT LANGUAGE RULE:
-
-The user's message is:
-${text}
-
-Understand the language used in the user's message.
-
-Translate and rewrite the complete following creator response into EXACTLY the SAME LANGUAGE as the user's message.
-
-This applies to ALL languages worldwide, including Hindi, Bengali, Assamese, English, Arabic, Chinese, Japanese, French, Spanish, Russian and every other language.
-
-If the user writes in Roman Hindi, reply in Roman Hindi.
-If the user writes in Bengali script, reply in Bengali script.
-If the user writes in Assamese, reply in Assamese.
-If the user writes in English, reply in English.
-
-Preserve the stylish formatting and emojis.
-
-Never change the creator's name: RAM BHAI.
-Never change the Telegram username: @Indian_Hacker_rAM.
-
-Do not invent any other creator.
-Do not answer in a different language.
-`;
-
-    addMessage("assistant", renderMarkdown(replyText), replyText, true);
-    const lastCreatorBtn = [...document.querySelectorAll(".speak-btn")].pop() || null;
-    speakFullAiReply(replyText, lastCreatorBtn);
-
-    return;
-}
+      addMessage("user", `<p>${escapeHTML(text)}</p>`, text, true);
+      addMessage("assistant", renderMarkdown(replyText), replyText, true);
+      const lastCreatorBtn = [...document.querySelectorAll(".speak-btn")].pop() || null;
+      if (isLiveAssistantActive) liveCaptionText.textContent = prepareTextForSpeech(replyText, null);
+      speakFullAiReply(replyText, lastCreatorBtn);
+      return;
+    }
 
     const currentFile = selectedFile;
     const currentDataUrl = selectedDataUrl;
@@ -2629,6 +2768,11 @@ Do not answer in a different language.
       const targetEl = addMessage("assistant", `<p>...</p>`, "", false);
       let fullText = "";
 
+      // Smart human-like tone hint when talking via Live Voice
+      const effectivePrompt = (fromLiveVoice || isLiveAssistantActive)
+        ? `${text}\n\n[Reply in warm, natural, friendly, human-like conversational Hindi/Hinglish like a smart caring friend. Keep it clear and engaging.]`
+        : text;
+
       let res;
       if (currentFile && currentFile.type && currentFile.type.startsWith("image/")) {
         const screenshotPrompt = text
@@ -2649,7 +2793,7 @@ Do not answer in a different language.
           headers: { "Content-Type": "application/json" },
           signal: aborter.signal,
           body: JSON.stringify({
-            prompt: text || (currentFile ? `Uploaded file: ${currentFile.name}` : ""),
+            prompt: effectivePrompt || (currentFile ? `Uploaded file: ${currentFile.name}` : ""),
             messages: recentHistory,
             provider: "openai"
           })
@@ -2700,11 +2844,18 @@ Do not answer in a different language.
       if (parentArticle) parentArticle.dataset.raw = fullText;
       saveMessageToActiveSession("assistant", renderMarkdown(fullText), fullText);
       const latestSpeakBtn = parentArticle?.querySelector(".speak-btn") || null;
+
+      if (isLiveAssistantActive) {
+        liveCaptionText.textContent = prepareTextForSpeech(fullText, null).slice(0, 180);
+      }
       speakFullAiReply(fullText, latestSpeakBtn);
     } catch (err) {
       if (err.name !== "AbortError") {
         const errHtml = `<p class="error">Error: ${escapeHTML(err.message || "Kuch galat hua")}</p>`;
         addMessage("assistant", errHtml, "", true);
+        if (isLiveAssistantActive) {
+          liveStatusText.textContent = "Kuch error aaya, mic dabakar phir bolein";
+        }
       }
     } finally {
       switchMode("chat", false);
@@ -2737,13 +2888,13 @@ Do not answer in a different language.
     setTimeout(syncKeyboardViewport, 120);
   });
 
-  $("#sendBtn").addEventListener("click", sendMessage);
+  $("#sendBtn").addEventListener("click", () => sendMessage(false));
   $("#stopBtn").addEventListener("click", () => aborter?.abort());
 
   promptEl.addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      sendMessage();
+      sendMessage(false);
     }
   });
 
@@ -2762,4 +2913,3 @@ Do not answer in a different language.
   </script>
 </body>
 </html>
-
