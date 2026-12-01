@@ -344,7 +344,7 @@
 
     main {
       flex: 1;
-      padding: 14px 0 110px;
+      padding: 14px 0 120px;
     }
     .welcome {
       text-align: center;
@@ -539,6 +539,94 @@
       margin-top: 10px;
     }
     .error { color: #ff9aaa; }
+
+    /* Compact Dockable Live Assistant Strip (above composer, lets user chat & send media while talking) */
+    .live-dock {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      border-radius: 18px;
+      background: #0f1726;
+      border: 1px solid #2c436b;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .live-dock.open { display: flex; }
+    .live-dock.minimized .live-dock-expanded { display: none; }
+    .live-dock-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .mini-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 35% 30%, #7dd3fc, #2563eb 60%, #1e1b4b);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.75);
+      transition: transform 0.2s ease, background 0.25s ease;
+    }
+    .mini-orb.listening {
+      background: radial-gradient(circle at 35% 30%, #38bdf8, #0284c7 60%, #0f172a);
+      animation: miniPulse 1.3s ease-in-out infinite;
+    }
+    .mini-orb.thinking {
+      background: radial-gradient(circle at 35% 30%, #c4b5fd, #7c3aed 60%, #1e1b4b);
+    }
+    .mini-orb.speaking {
+      background: radial-gradient(circle at 35% 30%, #6ee7b7, #059669 60%, #064e3b);
+      animation: miniPulse 0.65s ease-in-out infinite;
+    }
+    @keyframes miniPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .live-dock-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .live-dock-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .live-dock-sub {
+      font-size: 12px;
+      color: #93a5c4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .live-dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dock-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 0;
+      background: #1c2a42;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .dock-btn:hover { background: #293d60; }
+    .dock-btn.stop { background: #5a1f2d; color: #ff9cb2; }
 
     .composer-wrap {
       position: fixed;
@@ -735,7 +823,6 @@
       color: #6ceeff;
       animation: voiceBounce 0.85s ease-in-out infinite;
     }
-    /* ChatGPT-style Blue Assistant Button */
     .live-pill {
       width: 40px;
       height: 40px;
@@ -752,8 +839,7 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .live-pill:hover { transform: scale(1.06); box-shadow: 0 0 18px rgba(59, 130, 246, 0.8); }
-    .live-pill:active { transform: scale(0.95); }
-    .live-pill.listening { animation: rgbGlow 1.8s linear infinite; }
+    .live-pill.active-mode { animation: rgbGlow 1.8s linear infinite; }
     .send {
       width: 40px;
       height: 36px;
@@ -782,132 +868,6 @@
       place-items: center;
     }
 
-    /* Full-Screen Live Voice Assistant Overlay */
-    .live-assistant-modal {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at 50% 35%, #112244 0%, #060913 72%);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 80;
-      padding: 24px 20px 36px;
-      color: #f0f6ff;
-    }
-    .live-assistant-modal.open { display: flex; }
-    .live-top-bar {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(37, 99, 235, 0.22);
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      font-size: 13px;
-      font-weight: 700;
-      color: #93c5fd;
-    }
-    .live-badge-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 8px #38bdf8;
-    }
-    .live-orb-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-      text-align: center;
-      max-width: 440px;
-      width: 100%;
-      cursor: pointer;
-    }
-    .live-orb {
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #60a5fa, #2563eb 55%, #1e1b4b 100%);
-      box-shadow: 0 0 45px rgba(59, 130, 246, 0.65), inset 0 0 28px rgba(255, 255, 255, 0.35);
-      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.3s ease;
-    }
-    .live-orb.listening {
-      background: radial-gradient(circle at 35% 30%, #38bdf8, #0284c7 55%, #0f172a 100%);
-      animation: orbPulse 1.4s ease-in-out infinite;
-    }
-    .live-orb.thinking {
-      background: radial-gradient(circle at 35% 30%, #a78bfa, #6d28d9 55%, #1e1b4b 100%);
-      animation: orbSpinPulse 1s linear infinite;
-    }
-    .live-orb.speaking {
-      background: radial-gradient(circle at 35% 30%, #34d399, #059669 55%, #064e3b 100%);
-      animation: orbSpeak 0.65s ease-in-out infinite alternate;
-    }
-    @keyframes orbPulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(56, 189, 248, 0.6); }
-      50% { transform: scale(1.09); box-shadow: 0 0 70px rgba(56, 189, 248, 0.95); }
-    }
-    @keyframes orbSpinPulse {
-      0%, 100% { transform: scale(0.96); box-shadow: 0 0 35px rgba(167, 139, 250, 0.65); }
-      50% { transform: scale(1.04); box-shadow: 0 0 60px rgba(167, 139, 250, 0.95); }
-    }
-    @keyframes orbSpeak {
-      0% { transform: scale(1); box-shadow: 0 0 42px rgba(52, 211, 153, 0.65); }
-      100% { transform: scale(1.13); box-shadow: 0 0 78px rgba(52, 211, 153, 1); }
-    }
-    .live-status-text {
-      font-size: 18px;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-    .live-caption-box {
-      min-height: 64px;
-      max-height: 150px;
-      overflow-y: auto;
-      padding: 12px 16px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(51, 65, 85, 0.7);
-      font-size: 14px;
-      color: #cbd5e1;
-      width: 100%;
-      line-height: 1.45;
-    }
-    .live-controls {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-    }
-    .live-ctrl-btn {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      border: 0;
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: 22px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-    }
-    .live-ctrl-btn:hover { background: #334155; }
-    .live-ctrl-btn.end {
-      background: #ef4444;
-      color: #ffffff;
-    }
-    .live-ctrl-btn.end:hover { background: #dc2626; }
-
     .cam-modal {
       position: fixed;
       inset: 0;
@@ -915,7 +875,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
       padding: 16px;
     }
     .cam-modal.open { display: flex; }
@@ -1049,6 +1009,22 @@
     </main>
 
     <div class="composer-wrap">
+      <!-- Dockable / Minimizable Assistant Bar (Chat & Media remain usable while talking) -->
+      <div id="liveDock" class="live-dock" role="region" aria-label="Live Assistant">
+        <div id="liveDockTap" class="live-dock-left" title="Tap to listen or stop speaking">
+          <div id="miniOrb" class="mini-orb listening"></div>
+          <div class="live-dock-meta">
+            <div id="liveDockTitle" class="live-dock-title">Assistant • Sun raha hoon...</div>
+            <div id="liveDockSub" class="live-dock-sub live-dock-expanded">Bol kar ya text/file bhej kar baat karein</div>
+          </div>
+        </div>
+        <div class="live-dock-actions">
+          <button id="dockMinimizeBtn" class="dock-btn" type="button" title="Minimize / Expand">⌄</button>
+          <button id="dockHideBtn" class="dock-btn" type="button" title="Hide Assistant">👁</button>
+          <button id="dockStopBtn" class="dock-btn stop" type="button" title="Close Assistant">✕</button>
+        </div>
+      </div>
+
       <div class="composer">
         <div id="plusMenu" class="plus-menu">
           <button id="cameraActionBtn" class="menu-item" type="button"><span class="menu-icon">📷</span><span>Camera</span></button>
@@ -1070,7 +1046,7 @@
           <button id="plusBtn" class="plus-btn" type="button" title="Menu">+</button>
           <textarea id="prompt" rows="1" placeholder="Ask RAM GPT..."></textarea>
           <button id="micBtn" class="circle-action" type="button" title="Voice Input">🎙️</button>
-          <button id="liveBtn" class="live-pill" type="button" title="Live Voice Assistant">
+          <button id="liveBtn" class="live-pill" type="button" title="Assistant Mode">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
               <line x1="4" y1="10" x2="4" y2="14"></line>
               <line x1="8" y1="7" x2="8" y2="17"></line>
@@ -1087,29 +1063,6 @@
         <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
         <input id="anyFileInput" type="file" accept="*/*" hidden />
       </div>
-    </div>
-  </div>
-
-  <!-- Full-Screen Live Voice Assistant Overlay -->
-  <div id="liveAssistantModal" class="live-assistant-modal" role="dialog" aria-modal="true" aria-label="RAM GPT Live Assistant">
-    <div class="live-top-bar">
-      <div class="live-badge">
-        <span class="live-badge-dot"></span>
-        <span>RAM GPT Assistant</span>
-      </div>
-      <button id="liveSettingsQuickBtn" class="icon-top-btn" type="button" title="Voice Settings">⚙</button>
-    </div>
-
-    <div id="liveOrbTapArea" class="live-orb-wrap" title="Tap to interrupt or speak">
-      <div id="liveOrb" class="live-orb listening"></div>
-      <div id="liveStatusText" class="live-status-text">Sun raha hoon... Boliye</div>
-      <div id="liveCaptionBox" class="live-caption-box">Aap kuch bhi pooch sakte hain.</div>
-    </div>
-
-    <div class="live-controls">
-      <button id="liveMicToggleBtn" class="live-ctrl-btn" type="button" title="Mute / Unmute Mic">🎙️</button>
-      <button id="liveInterruptBtn" class="live-ctrl-btn" type="button" title="Stop Speaking & Listen">✋</button>
-      <button id="liveCloseBtn" class="live-ctrl-btn end" type="button" title="Close Assistant">✕</button>
     </div>
   </div>
 
@@ -1196,15 +1149,16 @@
   let ttsBaseWordAtStart = 0;
   let ttsBoundarySeen = false;
 
-  // Live Assistant State
-  const liveAssistantModal = $("#liveAssistantModal");
-  const liveOrb = $("#liveOrb");
-  const liveStatusText = $("#liveStatusText");
-  const liveCaptionBox = $("#liveCaptionBox");
-  let liveSessionActive = false;
+  // Dockable Assistant State
+  const liveDock = $("#liveDock");
+  const miniOrb = $("#miniOrb");
+  const liveDockTitle = $("#liveDockTitle");
+  const liveDockSub = $("#liveDockSub");
+  let assistantModeActive = false;
+  let assistantHidden = false;
   let liveRecognition = null;
   let liveAborter = null;
-  let liveMicMuted = false;
+  let lastHeardText = "";
 
   const ACTIVE_SESSION_KEY = "ram_gpt_active_session_v1";
   const ACTIVE_TOUCH_KEY = "ram_gpt_active_touch_v1";
@@ -1523,21 +1477,13 @@
       btn.classList.toggle("active-mode", btn.dataset.mode === mode);
     });
 
-    if (mode === "chat") {
-      topModeLabel.textContent = "• Chat";
-    } else if (mode === "ai-photo-edit") {
-      topModeLabel.textContent = "• AI photo edit";
-    } else if (mode === "video-edit") {
-      topModeLabel.textContent = "• Video editing";
-    } else if (mode === "video-to-audio") {
-      topModeLabel.textContent = "• Video to audio";
-    } else if (mode === "photo-to-video") {
-      topModeLabel.textContent = "• Photo to video";
-    } else if (mode === "pdf-edit") {
-      topModeLabel.textContent = "• PDF editing";
-    } else if (mode === "zip-create") {
-      topModeLabel.textContent = "• ZIP file";
-    }
+    if (mode === "chat") topModeLabel.textContent = "• Chat";
+    else if (mode === "ai-photo-edit") topModeLabel.textContent = "• AI photo edit";
+    else if (mode === "video-edit") topModeLabel.textContent = "• Video editing";
+    else if (mode === "video-to-audio") topModeLabel.textContent = "• Video to audio";
+    else if (mode === "photo-to-video") topModeLabel.textContent = "• Photo to video";
+    else if (mode === "pdf-edit") topModeLabel.textContent = "• PDF editing";
+    else if (mode === "zip-create") topModeLabel.textContent = "• ZIP file";
     if (shouldCloseMenu) closeMenu();
   }
 
@@ -1802,7 +1748,7 @@
 
   function setVoicePopupState(isOpen, paused = false) {
     ttsPaused = paused;
-    if (isOpen && !liveSessionActive) {
+    if (isOpen && !assistantModeActive) {
       voiceTopPopup.classList.add("open");
       voicePopupToggleBtn.textContent = paused ? "▶" : "▮▮";
     } else {
@@ -2046,7 +1992,6 @@
     }
   }
   $("#voiceSettingsBtn").addEventListener("click", () => { renderVoiceChoices(); voiceModal.classList.add("open"); });
-  $("#liveSettingsQuickBtn").addEventListener("click", () => { renderVoiceChoices(); voiceModal.classList.add("open"); });
   $("#voiceCloseBtn").addEventListener("click", () => voiceModal.classList.remove("open"));
   voiceGenderEl.addEventListener("change", renderVoiceChoices);
   $("#voicePreviewBtn").addEventListener("click", () => {
@@ -2064,12 +2009,12 @@
   });
 
   // ==========================================================
-  // FULL-SCREEN LIVE VOICE ASSISTANT MODE (CHATGPT STYLE)
+  // DOCKABLE ASSISTANT MODE (WORKS ALONGSIDE TEXT & MEDIA)
   // ==========================================================
-  function setLiveOrbState(state, statusLabel, captionText) {
-    liveOrb.className = "live-orb " + state;
-    if (statusLabel) liveStatusText.textContent = statusLabel;
-    if (captionText !== undefined) liveCaptionBox.textContent = captionText;
+  function setDockState(orbState, titleText, subText) {
+    miniOrb.className = "mini-orb " + orbState;
+    if (titleText) liveDockTitle.textContent = titleText;
+    if (subText) liveDockSub.textContent = subText;
   }
 
   function stopLiveRecognition() {
@@ -2080,15 +2025,16 @@
   }
 
   function startLiveListening() {
-    if (!liveSessionActive || liveMicMuted) return;
+    if (!assistantModeActive || assistantHidden || busy) return;
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      setLiveOrbState("listening", "Voice support unavailable", "Is browser mein speech recognition support nahi hai.");
+      setDockState("listening", "Assistant • Voice unavailable", "Text ya photo bhej kar baat karein");
       return;
     }
 
     stopLiveRecognition();
-    setLiveOrbState("listening", "Sun raha hoon... Boliye");
+    lastHeardText = "";
+    setDockState("listening", "Assistant • Sun raha hoon...", "Boliye ya niche message/file bhejein");
 
     const rec = new SpeechRec();
     liveRecognition = rec;
@@ -2096,42 +2042,44 @@
     rec.interimResults = true;
     rec.continuous = false;
 
-    let finalSpoken = "";
-
     rec.onresult = event => {
-      let interim = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalSpoken += transcript;
-        } else {
-          interim += transcript;
-        }
+      let combined = "";
+      for (let i = 0; i < event.results.length; i++) {
+        combined += " " + (event.results[i][0]?.transcript || "");
       }
-      const liveText = (finalSpoken || interim).trim();
-      if (liveText) {
-        liveCaptionBox.textContent = "Aap: " + liveText;
+      const trimmed = combined.trim();
+      if (trimmed) {
+        lastHeardText = trimmed;
+        setDockState("listening", "Assistant • Sun raha hoon...", "Aap: " + trimmed);
       }
     };
 
     rec.onend = () => {
       liveRecognition = null;
-      if (!liveSessionActive || liveMicMuted) return;
-      const cleaned = finalSpoken.trim();
-      if (cleaned) {
-        handleLiveVoiceTurn(cleaned);
+      if (!assistantModeActive || assistantHidden) return;
+      const said = lastHeardText.trim();
+      if (said) {
+        promptEl.value = said;
+        promptEl.style.height = "auto";
+        promptEl.style.height = Math.min(promptEl.scrollHeight, 92) + "px";
+        syncActionButtons();
+        sendMessage(true);
       } else {
         setTimeout(() => {
-          if (liveSessionActive && !liveMicMuted && !ttsPlaying) startLiveListening();
+          if (assistantModeActive && !assistantHidden && !busy && !ttsPlaying) {
+            startLiveListening();
+          }
         }, 250);
       }
     };
 
     rec.onerror = () => {
       liveRecognition = null;
-      if (!liveSessionActive || liveMicMuted) return;
+      if (!assistantModeActive || assistantHidden) return;
       setTimeout(() => {
-        if (liveSessionActive && !liveMicMuted && !ttsPlaying) startLiveListening();
+        if (assistantModeActive && !assistantHidden && !busy && !ttsPlaying) {
+          startLiveListening();
+        }
       }, 600);
     };
 
@@ -2140,131 +2088,58 @@
     } catch (_) {}
   }
 
-  async function handleLiveVoiceTurn(userSpokenText) {
-    if (!liveSessionActive) return;
-    setLiveOrbState("thinking", "Soch raha hoon...", "Aap: " + userSpokenText);
+  function openOrToggleAssistantMode() {
+    if (!assistantModeActive) {
+      assistantModeActive = true;
+      assistantHidden = false;
+      $("#liveBtn").classList.add("active-mode");
+      liveDock.classList.remove("minimized");
+      liveDock.classList.add("open");
+      setDockState("listening", "Assistant • Sun raha hoon...", "Boliye ya niche message/file bhejein");
+      startLiveListening();
+      return;
+    }
 
-    const sess = getActiveSession();
-    const recentHistory = sess.messages
-      .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.raw === "string" && m.raw.trim())
-      .slice(-8)
-      .map(m => ({ role: m.role, content: String(m.raw).trim() }));
+    if (assistantHidden) {
+      assistantHidden = false;
+      liveDock.classList.add("open");
+      startLiveListening();
+      return;
+    }
 
-    addMessage("user", `<p>${escapeHTML(userSpokenText)}</p>`, userSpokenText, true);
-
-    liveAborter?.abort();
-    liveAborter = new AbortController();
-
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: liveAborter.signal,
-        body: JSON.stringify({
-          prompt: `${userSpokenText}\n\n(Voice assistant conversation: Seedha, chhota aur natural bolne layak jawab dein, bina markdown symbols ke.)`,
-          messages: recentHistory
-        })
-      });
-
-      if (!res.ok) throw new Error(await readErrorMessage(res, "Assistant response failed"));
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder("utf-8");
-      let buf = "";
-      let reply = "";
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-        const parts = buf.split("\n\n");
-        buf = parts.pop() || "";
-
-        for (const chunk of parts) {
-          const line = chunk.split("\n").find(l => l.startsWith("data:"));
-          if (!line) continue;
-          const rawData = line.slice(5).trim();
-          if (!rawData) continue;
-          try {
-            const parsed = JSON.parse(rawData);
-            if (parsed.error) throw new Error(parsed.error);
-            if (parsed.content) {
-              reply += parsed.content;
-              liveCaptionBox.textContent = reply;
-            }
-          } catch (e) {
-            if (e.message && !e.message.includes("JSON")) throw e;
-          }
-        }
-      }
-
-      const finalReply = reply.trim() || "Maaf kijiye, main samajh nahi paya. Dubara boliye.";
-      addMessage("assistant", renderMarkdown(finalReply), finalReply, true);
-
-      if (!liveSessionActive) return;
-      setLiveOrbState("speaking", "RAM GPT bol raha hai...", finalReply);
-
-      speakMessageText(cleanTextForSpeech(finalReply, null), null, () => {
-        if (liveSessionActive && !liveMicMuted) {
-          startLiveListening();
-        }
-      });
-    } catch (err) {
-      if (err.name === "AbortError" || !liveSessionActive) return;
-      const errMsg = "Network ya server error aaya. Dubara boliye.";
-      setLiveOrbState("listening", "Dubara boliye...", errMsg);
-      setTimeout(() => {
-        if (liveSessionActive && !liveMicMuted) startLiveListening();
-      }, 1000);
+    if (ttsPlaying) {
+      stopSpeechPlayback(true);
+      startLiveListening();
+    } else if (!liveRecognition) {
+      startLiveListening();
     }
   }
 
-  function openLiveAssistant() {
-    stopSpeechPlayback(true);
-    aborter?.abort();
-    liveSessionActive = true;
-    liveMicMuted = false;
-    $("#liveMicToggleBtn").textContent = "🎙️";
-    liveAssistantModal.classList.add("open");
-    setLiveOrbState("listening", "Sun raha hoon... Boliye", "Main taiyar hoon, boliye...");
-    startLiveListening();
-  }
-
-  function closeLiveAssistant() {
-    liveSessionActive = false;
+  function closeAssistantMode() {
+    assistantModeActive = false;
+    assistantHidden = false;
     stopLiveRecognition();
     liveAborter?.abort();
     stopSpeechPlayback(true);
-    liveAssistantModal.classList.remove("open");
+    $("#liveBtn").classList.remove("active-mode");
+    liveDock.classList.remove("open", "minimized");
   }
 
-  $("#liveBtn").addEventListener("click", openLiveAssistant);
-  $("#liveCloseBtn").addEventListener("click", closeLiveAssistant);
-
-  $("#liveInterruptBtn").addEventListener("click", () => {
-    if (!liveSessionActive) return;
-    liveAborter?.abort();
-    stopSpeechPlayback(true);
-    if (!liveMicMuted) startLiveListening();
+  $("#liveBtn").addEventListener("click", openOrToggleAssistantMode);
+  $("#dockStopBtn").addEventListener("click", closeAssistantMode);
+  $("#dockMinimizeBtn").addEventListener("click", () => {
+    liveDock.classList.toggle("minimized");
   });
-
-  $("#liveOrbTapArea").addEventListener("click", () => {
-    if (!liveSessionActive) return;
+  $("#dockHideBtn").addEventListener("click", () => {
+    assistantHidden = true;
+    stopLiveRecognition();
+    liveDock.classList.remove("open");
+  });
+  $("#liveDockTap").addEventListener("click", () => {
     if (ttsPlaying) {
       stopSpeechPlayback(true);
-      if (!liveMicMuted) startLiveListening();
-    } else if (!liveRecognition && !liveMicMuted) {
       startLiveListening();
-    }
-  });
-
-  $("#liveMicToggleBtn").addEventListener("click", () => {
-    liveMicMuted = !liveMicMuted;
-    $("#liveMicToggleBtn").textContent = liveMicMuted ? "🔇" : "🎙️";
-    if (liveMicMuted) {
-      stopLiveRecognition();
-      setLiveOrbState("thinking", "Mic muted hai", "Unmute karne ke liye mic button dabayein.");
-    } else {
+    } else if (!liveRecognition && !busy) {
       startLiveListening();
     }
   });
@@ -2677,11 +2552,17 @@ startxref
     return result.image;
   }
 
-  async function sendMessage() {
+  async function sendMessage(fromVoice = false) {
     if (busy) return;
     const text = promptEl.value.trim();
     const hasFile = Boolean(selectedFile);
     if (!text && !hasFile) return;
+
+    stopLiveRecognition();
+    stopSpeechPlayback(true);
+    if (assistantModeActive) {
+      setDockState("thinking", "Assistant • Jawab tayar ho raha hai...", text || hasFile ? (text || selectedFile.name) : "");
+    }
 
     const creatorRegex = /(?:who\s+(?:made|created|built|developed)\s+you|who\s+is\s+your\s+(?:creator|developer|owner|maker)|who\s+are\s+you\s+made\s+by|your\s+creator|your\s+developer|your\s+maker|creator\s+name|owner\s+kaun\s+hai|kisne\s+(?:bhi\s+)?(?:banaya|banaaya)|tumko\s+kisne\s+banaya|tumhe\s+kisne\s+banaya|tujhe\s+kisne\s+banaya|aapko\s+kisne\s+banaya|banane\s+wala\s+kaun\s+hai|tumhara\s+creator\s+kaun\s+hai|তোমাকে\s+কে\s+বানিয়েছে|তোমাকে\s+কে\s+তৈরি\s+করেছে|تمہیں\s+کس\s+نے\s+بنایا|من\s+صنعك|من\s+خلقك|кто\s+тебя\s+создал|quien\s+te\s+creo|qui\s+t'a\s+créé|chi\s+ti\s+ha\s+creato|wer\s+hat\s+dich\s+erschaffen|谁创造了你|誰創造了你|あなたを作ったのは誰|누가\s+너를\s+만들었|तुम्हें\s+किसने\s+बनाया|तुम्हारा\s+निर्माता\s+कौन\s+है)/i;
 
@@ -2708,6 +2589,12 @@ Telegram DM: @Indian_Hacker_rAM
       syncActionButtons();
       addMessage("user", `<p>${escapeHTML(text)}</p>`, text, true);
       addMessage("assistant", renderMarkdown(replyText), replyText, true);
+      if (assistantModeActive) {
+        setDockState("speaking", "Assistant • Bol raha hai...", "RAM GPT creator info");
+        speakMessageText(cleanTextForSpeech(replyText, null), null, () => {
+          if (assistantModeActive && !assistantHidden) startLiveListening();
+        });
+      }
       return;
     }
 
@@ -2875,6 +2762,9 @@ Telegram DM: @Indian_Hacker_rAM
             if (parsed.content) {
               fullText += parsed.content;
               targetEl.innerHTML = renderMarkdown(fullText);
+              if (assistantModeActive) {
+                setDockState("thinking", "Assistant • Jawab aa raha hai...", stripEmojisAndSymbols(fullText).slice(0, 90));
+              }
               window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
             }
           } catch (e) {
@@ -2891,6 +2781,16 @@ Telegram DM: @Indian_Hacker_rAM
       const parentArticle = targetEl.closest(".msg");
       if (parentArticle) parentArticle.dataset.raw = fullText;
       saveMessageToActiveSession("assistant", renderMarkdown(fullText), fullText);
+
+      if (assistantModeActive && !assistantHidden && fullText.trim() && fullText !== "Koi jawab nahi aaya.") {
+        const cleanSpoken = cleanTextForSpeech(fullText, null);
+        setDockState("speaking", "Assistant • Bol raha hai...", cleanSpoken.slice(0, 90));
+        speakMessageText(cleanSpoken, null, () => {
+          if (assistantModeActive && !assistantHidden && !busy) {
+            startLiveListening();
+          }
+        });
+      }
     } catch (err) {
       if (err.name !== "AbortError") {
         const errHtml = `<p class="error">Error: ${escapeHTML(err.message || "Kuch galat hua")}</p>`;
@@ -2900,6 +2800,9 @@ Telegram DM: @Indian_Hacker_rAM
       switchMode("chat", false);
       setBusy(false);
       aborter = null;
+      if (assistantModeActive && !assistantHidden && !ttsPlaying) {
+        startLiveListening();
+      }
     }
   }
 
@@ -2919,13 +2822,13 @@ Telegram DM: @Indian_Hacker_rAM
   promptEl.addEventListener("focus", () => { syncKeyboardViewport(); setTimeout(syncKeyboardViewport, 120); });
   promptEl.addEventListener("blur", () => { setTimeout(syncKeyboardViewport, 120); });
 
-  $("#sendBtn").addEventListener("click", sendMessage);
+  $("#sendBtn").addEventListener("click", () => sendMessage(false));
   $("#stopBtn").addEventListener("click", () => aborter?.abort());
 
   promptEl.addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      sendMessage();
+      sendMessage(false);
     }
   });
 
