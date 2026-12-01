@@ -2780,6 +2780,21 @@ Telegram DM: @Indian_Hacker_rAM
           }
         }
 
+        // Flush any final UTF-8 bytes and the last SSE line (some servers
+        // may close without a trailing newline).
+        lineBuf += decoder.decode();
+        if (lineBuf.trim().startsWith("data:")) {
+          const rawData = lineBuf.trim().slice(5).trim();
+          if (rawData && rawData !== "[DONE]") {
+            try {
+              const parsed = JSON.parse(rawData);
+              if (parsed.error) streamError = String(parsed.error);
+              const piece = parsed.content ?? parsed.reply ?? parsed.delta ?? "";
+              if (piece) fullText += String(piece);
+            } catch (_) {}
+          }
+        }
+
         if (!fullText.trim() && rawAccum.trim()) {
           const fallbackLines = rawAccum.split(/\r?\n/);
           for (const l of fallbackLines) {
