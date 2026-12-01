@@ -141,13 +141,6 @@
     }
     .voice-top-btn:hover { background: #2d426b; }
 
-    .live-assistant-panel{position:fixed;right:14px;bottom:92px;z-index:60;width:min(330px,calc(100vw - 28px));padding:12px 14px;background:#111b2c;border:1px solid #35cde3;border-radius:18px;box-shadow:0 12px 36px #000b;display:none;align-items:center;gap:10px}
-    .live-assistant-panel.open{display:flex}.live-assistant-panel.minimized{display:none}
-    .live-assistant-status{flex:1;min-width:0;font-size:13px;color:#dceaff}.live-assistant-status small{display:block;color:#91a5c2;font-size:11px}
-    .live-assistant-panel button,.live-restore{border:0;border-radius:10px;background:#263a5b;color:#fff;padding:8px 10px;font-size:13px;cursor:pointer}
-    .live-restore{position:fixed;right:16px;bottom:100px;z-index:61;display:none;border-radius:999px;background:#173d56;border:1px solid #38dff0;padding:12px 15px}
-    .live-restore.show{display:block}.live-assistant-panel .live-end{background:#743247}
-    .live-assistant-panel .live-dot{width:9px;height:9px;border-radius:50%;background:#34d6a0;box-shadow:0 0 12px #34d6a0;flex-shrink:0}
     .history-backdrop {
       position: fixed;
       inset: 0;
@@ -758,9 +751,9 @@
     .live-pill {
       width: 40px;
       height: 36px;
-      border: 0;
+      border: 2px solid transparent;
       border-radius: 18px;
-      background: #22304c;
+      background: linear-gradient(135deg, #273859, #1b2842);
       color: #e8f0ff;
       cursor: pointer;
       flex-shrink: 0;
@@ -807,7 +800,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 65;
       padding: 16px;
     }
     .cam-modal.open { display: flex; }
@@ -847,6 +840,143 @@
     .cam-btn.capture { background: linear-gradient(135deg, #7a61ff, #26bcd2); }
     .cam-btn.cancel { background: #482536; color: #ffc2d0; }
 
+    /* Live AI Voice Assistant Overlay */
+    .live-assistant-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, #162244 0%, #070a12 75%);
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 18px 28px;
+      backdrop-filter: blur(18px);
+    }
+    .live-assistant-overlay.open { display: flex; }
+    .live-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(124,92,255,0.4);
+      font-weight: 700;
+      font-size: 13px;
+      color: #d6ceff;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #31d69a;
+      box-shadow: 0 0 8px #31d69a;
+    }
+    .live-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+      padding: 10px;
+    }
+    .ai-orb {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #40dce8, #7c5cff 58%, #141c33 90%);
+      box-shadow: 0 0 45px rgba(124, 92, 255, 0.55), 0 0 90px rgba(40, 215, 229, 0.25);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+    }
+    .ai-orb.listening {
+      animation: orbPulse 1.3s ease-in-out infinite;
+      box-shadow: 0 0 55px rgba(49, 214, 154, 0.75), 0 0 100px rgba(40, 215, 229, 0.45);
+    }
+    .ai-orb.speaking {
+      animation: orbSpeak 0.65s ease-in-out infinite alternate;
+      box-shadow: 0 0 65px rgba(124, 92, 255, 0.9), 0 0 110px rgba(64, 220, 232, 0.6);
+    }
+    .ai-orb.thinking {
+      animation: orbSpin 1.4s linear infinite;
+    }
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    @keyframes orbSpeak {
+      0% { transform: scale(0.98); }
+      100% { transform: scale(1.16); }
+    }
+    @keyframes orbSpin {
+      0% { transform: rotate(0deg) scale(1.03); }
+      100% { transform: rotate(360deg) scale(1.03); }
+    }
+    .live-status-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f0f5ff;
+    }
+    .live-caption-box {
+      max-width: 540px;
+      min-height: 54px;
+      max-height: 140px;
+      overflow-y: auto;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: rgba(14, 20, 32, 0.72);
+      border: 1px solid rgba(56, 76, 112, 0.55);
+      color: #cdd9ee;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .live-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .live-ctrl-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 1px solid #324463;
+      background: #141e33;
+      color: #eef4ff;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .live-ctrl-btn:hover { background: #1e2d4a; }
+    .live-ctrl-btn.muted {
+      background: #482536;
+      border-color: #ff637d;
+      color: #ff9cb2;
+    }
+    .live-end-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 0;
+      background: #ff4766;
+      color: white;
+      font-size: 22px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(255, 71, 102, 0.5);
+    }
+
     .mode-tabs { display:flex; gap:8px; padding:0 4px 8px; border-bottom:1px solid rgba(55,72,100,.45); }
     .mode-tab { border:0; border-radius:999px; padding:6px 14px; background:transparent; color:var(--muted); font-weight:650; cursor:pointer; }
     .mode-tab.active { background:#1b2941; color:#eef4ff; }
@@ -879,13 +1009,6 @@
       <button id="voicePopupToggleBtn" class="voice-top-btn" type="button" title="Play / Pause">▮▮</button>
       <button id="voicePopupCloseBtn" class="voice-top-btn" type="button" title="Close">✕</button>
     </div>
-
-    <div id="liveAssistantPanel" class="live-assistant-panel" role="status" aria-live="polite">
-      <span class="live-dot"></span><div class="live-assistant-status"><strong>RAM GPT Live Assistant</strong><small id="liveAssistantStatus">Connecting...</small></div>
-      <button id="liveMinimizeBtn" type="button" title="Minimize">—</button>
-      <button id="liveEndBtn" class="live-end" type="button" title="End voice">End</button>
-    </div>
-    <button id="liveRestoreBtn" class="live-restore" type="button">🎙 RAM GPT Live</button>
 
     <div id="historyBackdrop" class="history-backdrop">
       <aside class="history-panel" onclick="event.stopPropagation()">
@@ -969,7 +1092,7 @@
           <button id="plusBtn" class="plus-btn" type="button" title="Menu">+</button>
           <textarea id="prompt" rows="1" placeholder="Ask RAM GPT..."></textarea>
           <button id="micBtn" class="circle-action" type="button" title="Voice Input">🎙️</button>
-          <button id="liveBtn" class="live-pill" type="button" title="Voice">
+          <button id="liveBtn" class="live-pill" type="button" title="Live AI Voice Assistant">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
               <line x1="6" y1="9" x2="6" y2="15"></line>
               <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -987,41 +1110,37 @@
     </div>
   </div>
 
+  <!-- Live AI Assistant Fullscreen Overlay -->
+  <div id="liveAssistantOverlay" class="live-assistant-overlay" role="dialog" aria-modal="true" aria-label="RAM GPT Live Assistant">
+    <div class="live-top-bar">
+      <div class="live-badge"><span class="live-dot"></span><span>RAM GPT Live Assistant</span></div>
+      <button id="liveShowChatBtn" class="upgrade-pill" type="button">Minimize to Chat</button>
+    </div>
+
+    <div class="live-center">
+      <div id="aiOrb" class="ai-orb listening"></div>
+      <div id="liveStatusText" class="live-status-text">Sun raha hoon... Boliye</div>
+      <div id="liveCaptionBox" class="live-caption-box">Baat karne ke liye boliye, ya niche se camera/gallery photo bhejein — sab chat mein save hoga.</div>
+    </div>
+
+    <div class="live-controls">
+      <button id="liveCamBtn" class="live-ctrl-btn" type="button" title="Camera Photo Bhejein">📷</button>
+      <button id="liveGalleryBtn" class="live-ctrl-btn" type="button" title="Gallery Photo Bhejein">🖼️</button>
+      <button id="liveMuteBtn" class="live-ctrl-btn" type="button" title="Mic Mute / Unmute">🎙️</button>
+      <button id="liveInterruptBtn" class="live-ctrl-btn" type="button" title="AI ko rokein aur bolein">✋</button>
+      <button id="liveEndBtn" class="live-end-btn" type="button" title="Call Cut Karein">✕</button>
+    </div>
+  </div>
+
   <div id="voiceSettingsModal" class="cam-modal" role="dialog" aria-modal="true" aria-label="AI Voice Settings">
-    <div class="cam-box" style="padding:18px;max-width:440px;width:calc(100% - 28px);">
+    <div class="cam-box" style="padding:18px;max-width:420px;width:calc(100% - 28px);">
       <h3 style="margin:0 0 10px">AI Voice Settings</h3>
-      <label for="voiceLangSelect">Assistant Language</label>
-      <select id="voiceLangSelect" style="width:100%;padding:10px;margin:8px 0;background:#111b2b;color:white;border:1px solid #3c5070;border-radius:10px">
-        <option value="auto">Auto Detect (Reply Language)</option>
-        <option value="hi-IN">Hindi (hi-IN)</option>
-        <option value="en-IN">English India (en-IN)</option>
-        <option value="en-US">English US (en-US)</option>
-        <option value="en-GB">English UK (en-GB)</option>
-        <option value="bn-IN">Bengali (bn-IN)</option>
-        <option value="as-IN">Assamese (as-IN)</option>
-        <option value="mr-IN">Marathi (mr-IN)</option>
-        <option value="ta-IN">Tamil (ta-IN)</option>
-        <option value="te-IN">Telugu (te-IN)</option>
-        <option value="kn-IN">Kannada (kn-IN)</option>
-        <option value="ml-IN">Malayalam (ml-IN)</option>
-        <option value="gu-IN">Gujarati (gu-IN)</option>
-        <option value="pa-IN">Punjabi (pa-IN)</option>
-        <option value="ur-PK">Urdu (ur-PK)</option>
-      </select>
       <label for="voiceGenderSelect">Voice type</label>
-      <select id="voiceGenderSelect" style="width:100%;padding:10px;margin:8px 0;background:#111b2b;color:white;border:1px solid #3c5070;border-radius:10px">
-        <option value="all">All voices</option>
-        <option value="female">Female</option>
-        <option value="male">Male</option>
-      </select>
-      <label for="voiceSelect">Available assistant voices</label>
-      <select id="voiceSelect" size="7" style="width:100%;padding:8px;margin:8px 0;background:#111b2b;color:white;border:1px solid #3c5070;border-radius:10px"></select>
-      <div class="cam-actions">
-        <button id="voicePreviewBtn" class="cam-btn" type="button">Preview</button>
-        <button id="voiceSaveBtn" class="cam-btn capture" type="button">Select</button>
-        <button id="voiceCloseBtn" class="cam-btn cancel" type="button">Close</button>
-      </div>
-      <small style="color:#93a2b9">Includes device voices plus built-in voice profiles for multiple languages & styles.</small>
+      <select id="voiceGenderSelect" style="width:100%;padding:10px;margin:8px 0;background:#111b2b;color:white;border:1px solid #3c5070;border-radius:10px"><option value="all">All voices</option><option value="female">Female</option><option value="male">Male</option></select>
+      <label for="voiceSelect">Available device voices</label>
+      <select id="voiceSelect" size="6" style="width:100%;padding:8px;margin:8px 0;background:#111b2b;color:white;border:1px solid #3c5070;border-radius:10px"></select>
+      <div class="cam-actions"><button id="voicePreviewBtn" class="cam-btn" type="button">Preview</button><button id="voiceSaveBtn" class="cam-btn capture" type="button">Select</button><button id="voiceCloseBtn" class="cam-btn cancel" type="button">Close</button></div>
+      <small style="color:#93a2b9">Available voices depend on voices installed on this device/browser.</small>
     </div>
   </div>
 
@@ -1048,34 +1167,6 @@
       <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
     </svg>
   `;
-
-  const PRESET_VOICE_PROFILES = [
-    { uri: "preset:hi-female-priya", name: "Priya • Hindi Sweet Female", lang: "hi-IN", gender: "female", pitch: 1.16, rate: 0.96, sample: "नमस्ते, मैं राम जीपीटी हूँ, आपकी क्या मदद करूँ?" },
-    { uri: "preset:hi-male-aarav", name: "Aarav • Hindi Clear Male", lang: "hi-IN", gender: "male", pitch: 0.92, rate: 0.98, sample: "नमस्ते भाई, मैं राम जीपीटी बोल रहा हूँ।" },
-    { uri: "preset:hi-female-kavya", name: "Kavya • Hindi Soft Assistant", lang: "hi-IN", gender: "female", pitch: 1.22, rate: 0.94, sample: "हाँ जी, बताइए आज क्या काम करना है?" },
-    { uri: "preset:hi-male-kabir", name: "Kabir • Hindi Deep Voice", lang: "hi-IN", gender: "male", pitch: 0.84, rate: 0.95, sample: "मैं तैयार हूँ, जो भी सवाल हो पूछिए।" },
-    { uri: "preset:en-IN-female-ananya", name: "Ananya • Indian English Female", lang: "en-IN", gender: "female", pitch: 1.12, rate: 0.98, sample: "Hello! I am RAM GPT, ready to help you." },
-    { uri: "preset:en-IN-male-rohan", name: "Rohan • Indian English Male", lang: "en-IN", gender: "male", pitch: 0.94, rate: 1.0, sample: "Hey there, RAM GPT is online and listening." },
-    { uri: "preset:en-US-female-aria", name: "Aria • US English Crisp Female", lang: "en-US", gender: "female", pitch: 1.15, rate: 1.0, sample: "Hi, I am your RAM GPT voice assistant." },
-    { uri: "preset:en-US-male-leo", name: "Leo • US English Calm Male", lang: "en-US", gender: "male", pitch: 0.9, rate: 0.98, sample: "Welcome back to RAM GPT." },
-    { uri: "preset:en-GB-female-claire", name: "Claire • UK English Soft Female", lang: "en-GB", gender: "female", pitch: 1.1, rate: 0.97, sample: "Good day! How can I assist you today?" },
-    { uri: "preset:en-GB-male-oliver", name: "Oliver • UK English Warm Male", lang: "en-GB", gender: "male", pitch: 0.92, rate: 0.98, sample: "Hello, RAM GPT at your service." },
-    { uri: "preset:bn-IN-female-tithi", name: "Tithi • Bengali Soft Female", lang: "bn-IN", gender: "female", pitch: 1.15, rate: 0.96, sample: "নমস্কার, আমি রাম জিপিটি, বলুন কী সাহায্য করব?" },
-    { uri: "preset:bn-IN-male-subho", name: "Subho • Bengali Clear Male", lang: "bn-IN", gender: "male", pitch: 0.93, rate: 0.98, sample: "নমস্কার, আমি রাম জিপিটি বলছি।" },
-    { uri: "preset:as-IN-female-rimi", name: "Rimi • Assamese Sweet Female", lang: "as-IN", gender: "female", pitch: 1.14, rate: 0.96, sample: "নমস্কাৰ, মই ৰাম জিপিটি, কওকচোন কি সহায় লাগিব?" },
-    { uri: "preset:as-IN-male-biren", name: "Biren • Assamese Warm Male", lang: "as-IN", gender: "male", pitch: 0.94, rate: 0.98, sample: "নমস্কাৰ, মই ৰাম জিপিটি।" },
-    { uri: "preset:mr-IN-female-saavi", name: "Saavi • Marathi Clear Female", lang: "mr-IN", gender: "female", pitch: 1.12, rate: 0.97, sample: "नमस्कार, मी राम जीपीटी, सांगा काय मदत करू?" },
-    { uri: "preset:mr-IN-male-vikram", name: "Vikram • Marathi Strong Male", lang: "mr-IN", gender: "male", pitch: 0.92, rate: 0.98, sample: "नमस्कार, मी राम जीपीटी बोलतोय." },
-    { uri: "preset:ta-IN-female-meera", name: "Meera • Tamil Soft Female", lang: "ta-IN", gender: "female", pitch: 1.14, rate: 0.96, sample: "வணக்கம், நான் ராம் ஜிபிடி, என்ன உதவி வேண்டும்?" },
-    { uri: "preset:ta-IN-male-karthik", name: "Karthik • Tamil Clear Male", lang: "ta-IN", gender: "male", pitch: 0.93, rate: 0.98, sample: "வணக்கம், நான் ராம் ஜிபிடி பேசுகிறேன்." },
-    { uri: "preset:te-IN-female-sruthi", name: "Sruthi • Telugu Sweet Female", lang: "te-IN", gender: "female", pitch: 1.14, rate: 0.96, sample: "నమస్కారం, నేను రామ్ జిపిటి, ఎలా సహాయపడగలను?" },
-    { uri: "preset:te-IN-male-teja", name: "Teja • Telugu Clear Male", lang: "te-IN", gender: "male", pitch: 0.93, rate: 0.98, sample: "నమస్కారం, నేను రామ్ జిపిటి." },
-    { uri: "preset:kn-IN-female-anu", name: "Anu • Kannada Soft Female", lang: "kn-IN", gender: "female", pitch: 1.12, rate: 0.96, sample: "ನಮಸ್ಕಾರ, ನಾನು ರಾಮ್ ಜಿಪಿಟಿ." },
-    { uri: "preset:ml-IN-female-nitya", name: "Nitya • Malayalam Soft Female", lang: "ml-IN", gender: "female", pitch: 1.12, rate: 0.96, sample: "നമസ്കാരം, ഞാൻ റാം ജിപിടി." },
-    { uri: "preset:gu-IN-female-dhara", name: "Dhara • Gujarati Sweet Female", lang: "gu-IN", gender: "female", pitch: 1.13, rate: 0.97, sample: "નમસ્તે, હું રામ જીપીટી છું." },
-    { uri: "preset:pa-IN-female-simran", name: "Simran • Punjabi Cheerful Female", lang: "pa-IN", gender: "female", pitch: 1.15, rate: 0.98, sample: "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਰਾਮ ਜੀਪੀਟੀ ਹਾਂ।" },
-    { uri: "preset:ur-PK-male-zain", name: "Zain • Urdu Calm Male", lang: "ur-PK", gender: "male", pitch: 0.92, rate: 0.96, sample: "السلام علیکم، میں رام جی پی ٹی ہوں۔" }
-  ];
 
   const messagesEl = $("#messages");
   const promptEl = $("#prompt");
@@ -1108,12 +1199,18 @@
   let aborter = null;
   let recognition = null;
   let isRecognizing = false;
-  let micBaseText = "";
-  let micFinalText = "";
   let cachedVoices = [];
 
-  let ttsChunks = [];
-  let ttsChunkIndex = 0;
+  /* Live AI Voice Assistant States */
+  let liveCallActive = false;
+  let liveMuted = false;
+  let liveRecognition = null;
+  let liveIsListening = false;
+  let liveIsSpeaking = false;
+  let liveRestartTimer = null;
+
+  let ttsWords = [];
+  let ttsWordIndex = 0;
   let ttsCurrentUtterance = null;
   let ttsCurrentText = "";
   let ttsPaused = false;
@@ -1122,6 +1219,9 @@
   let ttsPlaybackToken = 0;
   let ttsWatchdog = null;
   let ttsSpeakDelayTimer = null;
+  let ttsStartedAt = 0;
+  let ttsBaseWordAtStart = 0;
+  let ttsBoundarySeen = false;
 
   const ACTIVE_SESSION_KEY = "ram_gpt_active_session_v1";
   const ACTIVE_TOUCH_KEY = "ram_gpt_active_touch_v1";
@@ -1401,1667 +1501,4 @@
     healthDot.title = title;
   }
 
-  async function checkHealth() {
-    try {
-      const res = await fetch("/api/health", { cache: "no-store" });
-      if (!res.ok) throw new Error("Health check failed");
-      const data = await res.json();
-      if (data.hasGroqKey) {
-        setHealthStatus(true, "Online");
-      } else {
-        setHealthStatus(false, "API key missing");
-      }
-    } catch (_) {
-      setHealthStatus(false, "Offline");
-    }
-  }
-
-  function syncActionButtons() {
-    if (busy) {
-      $("#sendBtn").classList.add("hidden");
-      $("#stopBtn").classList.remove("hidden");
-      $("#liveBtn").classList.add("hidden");
-      return;
-    }
-    $("#stopBtn").classList.add("hidden");
-    const hasInput = Boolean(promptEl.value.trim() || selectedFile);
-    if (hasInput) {
-      $("#sendBtn").classList.remove("hidden");
-      $("#liveBtn").classList.remove("hidden");
-    } else {
-      $("#sendBtn").classList.add("hidden");
-      $("#liveBtn").classList.remove("hidden");
-    }
-  }
-
-  function switchMode(newMode, shouldCloseMenu = true) {
-    mode = MODE_ORDER.includes(newMode) ? newMode : "chat";
-    document.querySelectorAll(".menu-item[data-mode]").forEach(btn => {
-      btn.classList.toggle("active-mode", btn.dataset.mode === mode);
-    });
-
-    if (mode === "chat") {
-      topModeLabel.textContent = "• Chat";
-    } else if (mode === "ai-photo-edit") {
-      topModeLabel.textContent = "• AI photo edit";
-    } else if (mode === "video-edit") {
-      topModeLabel.textContent = "• Video editing";
-    } else if (mode === "video-to-audio") {
-      topModeLabel.textContent = "• Video to audio";
-    } else if (mode === "photo-to-video") {
-      topModeLabel.textContent = "• Photo to video";
-    } else if (mode === "pdf-edit") {
-      topModeLabel.textContent = "• PDF editing";
-    } else if (mode === "zip-create") {
-      topModeLabel.textContent = "• ZIP file";
-    }
-    if (shouldCloseMenu) closeMenu();
-  }
-
-  $("#modeCycleBtn").addEventListener("click", () => { switchMode("chat", true); });
-  $("#chatTabBtn").addEventListener("click", () => { $("#chatTabBtn").classList.add("active"); $("#workTabBtn").classList.remove("active"); switchMode("chat", true); promptEl.placeholder = "Ask RAM GPT..."; });
-  $("#workTabBtn").addEventListener("click", () => { $("#workTabBtn").classList.add("active"); $("#chatTabBtn").classList.remove("active"); switchMode("chat", true); promptEl.placeholder = "Describe the work you want RAM GPT to help with..."; });
-
-  function triggerGalleryPicker() {
-    closeMenu();
-    galleryInput.click();
-  }
-
-  function triggerFileUpload() {
-    closeMenu();
-    anyFileInput.click();
-  }
-
-  async function openCameraModal() {
-    closeMenu();
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      cameraInput.click();
-      return;
-    }
-    try {
-      stopCameraStream();
-      camStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode },
-        audio: false
-      });
-      camVideo.srcObject = camStream;
-      camModal.classList.add("open");
-    } catch (_) {
-      cameraInput.click();
-    }
-  }
-
-  function stopCameraStream() {
-    if (camStream) {
-      camStream.getTracks().forEach(t => t.stop());
-      camStream = null;
-    }
-    camVideo.srcObject = null;
-  }
-
-  function closeCameraModal() {
-    stopCameraStream();
-    camModal.classList.remove("open");
-  }
-
-  async function flipCamera() {
-    facingMode = facingMode === "environment" ? "user" : "environment";
-    await openCameraModal();
-  }
-
-  function capturePhotoFromCamera() {
-    if (!camVideo.videoWidth || !camVideo.videoHeight) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = camVideo.videoWidth;
-    canvas.height = camVideo.videoHeight;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(camVideo, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob(async blob => {
-      if (!blob) return;
-      const file = new File([blob], `camera-${Date.now()}.jpg`, { type: "image/jpeg" });
-      await handleFileSelect(file);
-      closeCameraModal();
-    }, "image/jpeg", 0.92);
-  }
-
-  function toggleMenu(e) {
-    e.stopPropagation();
-    const isOpen = plusMenu.classList.toggle("open");
-    plusBtn.classList.toggle("rotated", isOpen);
-  }
-
-  function closeMenu() {
-    plusMenu.classList.remove("open");
-    plusBtn.classList.remove("rotated");
-  }
-
-  plusBtn.addEventListener("click", toggleMenu);
-  document.addEventListener("click", e => {
-    if (!plusMenu.contains(e.target) && e.target !== plusBtn) {
-      closeMenu();
-    }
-  });
-
-  $("#cameraActionBtn").addEventListener("click", openCameraModal);
-  $("#videoEditActionBtn").addEventListener("click", () => { closeMenu(); switchMode("video-edit", false); anyFileInput.click(); });
-  $("#galleryActionBtn").addEventListener("click", triggerGalleryPicker);
-  $("#fileUploadBtn").addEventListener("click", triggerFileUpload);
-  document.querySelectorAll(".menu-item[data-mode]").forEach(btn => {
-    btn.addEventListener("click", () => switchMode(btn.dataset.mode));
-  });
-
-  $("#camSwitchBtn").addEventListener("click", flipCamera);
-  $("#camCaptureBtn").addEventListener("click", capturePhotoFromCamera);
-  $("#camCloseBtn").addEventListener("click", closeCameraModal);
-
-  function readFileAsDataUrl(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = () => reject(new Error("File load failed"));
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function handleFileSelect(file) {
-    if (!file) return;
-    selectedFile = file;
-    selectedDataUrl = await readFileAsDataUrl(file);
-    const thumb = $("#attachmentThumb");
-    if (file.type && file.type.startsWith("image/")) {
-      thumb.innerHTML = `<img src="${selectedDataUrl}" alt="Preview" style="width:40px;height:40px;object-fit:cover;border-radius:8px;" />`;
-    } else if (file.type && file.type.startsWith("video/")) {
-      thumb.textContent = "🎬";
-    } else if (file.name.toLowerCase().endsWith(".pdf")) {
-      thumb.textContent = "📄";
-    } else {
-      thumb.textContent = "📁";
-    }
-    $("#attachmentName").textContent = file.name || "Uploaded file";
-    $("#attachment").classList.add("show");
-    syncActionButtons();
-    syncKeyboardViewport();
-  }
-
-  galleryInput.addEventListener("change", e => handleFileSelect(e.target.files?.[0]));
-  cameraInput.addEventListener("change", e => handleFileSelect(e.target.files?.[0]));
-  anyFileInput.addEventListener("change", e => handleFileSelect(e.target.files?.[0]));
-
-  function clearAttachment() {
-    selectedFile = null;
-    selectedDataUrl = "";
-    galleryInput.value = "";
-    cameraInput.value = "";
-    anyFileInput.value = "";
-    $("#attachment").classList.remove("show");
-    $("#attachmentThumb").textContent = "📄";
-    $("#attachmentName").textContent = "";
-    syncActionButtons();
-    syncKeyboardViewport();
-  }
-  $("#removeAttachment").addEventListener("click", clearAttachment);
-
-  const VOICE_LANG_STORAGE_KEY = "ram_gpt_voice_lang_v1";
-  const VOICE_STORAGE_KEY = "ram_gpt_voice_uri_v1";
-  let selectedVoiceLang = localStorage.getItem(VOICE_LANG_STORAGE_KEY) || "auto";
-  let selectedVoiceURI = localStorage.getItem(VOICE_STORAGE_KEY) || "";
-
-  function getMicRecognitionLang() {
-    if (selectedVoiceLang && selectedVoiceLang !== "auto") return selectedVoiceLang;
-    const sample = promptEl.value || "";
-    if (/[\u0980-\u09FF]/.test(sample)) return "bn-IN";
-    if (/[\u0B80-\u0BFF]/.test(sample)) return "ta-IN";
-    if (/[\u0C00-\u0C7F]/.test(sample)) return "te-IN";
-    return "hi-IN";
-  }
-
-  function applyMicTextToPrompt(finalPart, interimPart) {
-    const combined = [micBaseText, finalPart, interimPart]
-      .map(s => String(s || "").trim())
-      .filter(Boolean)
-      .join(" ")
-      .trim();
-    promptEl.value = combined;
-    promptEl.style.height = "auto";
-    promptEl.style.height = Math.min(promptEl.scrollHeight, 92) + "px";
-    syncActionButtons();
-    syncKeyboardViewport();
-  }
-
-  $("#micBtn").addEventListener("click", () => {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      addMessage("assistant", "<p class=\"error\">Is browser mein voice typing (SpeechRecognition) support nahi hai.</p>", "", true);
-      return;
-    }
-    if (isRecognizing && recognition) {
-      try { recognition.stop(); } catch (_) {}
-      isRecognizing = false;
-      $("#micBtn").classList.remove("listening");
-      $("#liveBtn").classList.remove("listening");
-      return;
-    }
-
-    try { recognition?.abort(); } catch (_) {}
-    micBaseText = promptEl.value.trim();
-    micFinalText = "";
-
-    recognition = new SpeechRec();
-    recognition.lang = getMicRecognitionLang();
-    recognition.interimResults = true;
-    recognition.continuous = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = () => {
-      isRecognizing = true;
-      $("#micBtn").classList.add("listening");
-      $("#liveBtn").classList.add("listening");
-    };
-
-    recognition.onresult = event => {
-      let interim = "";
-      let finals = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const res = event.results[i];
-        const transcript = String(res?.[0]?.transcript || "").trim();
-        if (!transcript) continue;
-        if (res.isFinal) {
-          finals = (finals + " " + transcript).trim();
-        } else {
-          interim = (interim + " " + transcript).trim();
-        }
-      }
-      if (finals) {
-        micFinalText = (micFinalText + " " + finals).trim();
-      }
-      applyMicTextToPrompt(micFinalText, interim);
-    };
-
-    recognition.onend = () => {
-      isRecognizing = false;
-      $("#micBtn").classList.remove("listening");
-      $("#liveBtn").classList.remove("listening");
-      if (micFinalText) {
-        applyMicTextToPrompt(micFinalText, "");
-      }
-      promptEl.focus();
-    };
-
-    recognition.onerror = () => {
-      isRecognizing = false;
-      $("#micBtn").classList.remove("listening");
-      $("#liveBtn").classList.remove("listening");
-    };
-
-    try {
-      recognition.start();
-    } catch (_) {
-      isRecognizing = false;
-      $("#micBtn").classList.remove("listening");
-      $("#liveBtn").classList.remove("listening");
-    }
-  });
-
-  function loadSpeechVoices() {
-    if (!("speechSynthesis" in window)) return [];
-    const voices = window.speechSynthesis.getVoices() || [];
-    if (voices.length > 0) cachedVoices = voices;
-    return cachedVoices;
-  }
-
-  function inferVoiceGender(nameStr) {
-    const n = String(nameStr || "").toLowerCase();
-    if (/female|woman|zira|samantha|susan|karen|priya|aditi|lekha|neerja|kavya|ananya|tithi|rimi|saavi|meera|sruthi|anu|nitya|dhara|simran|aria|claire/.test(n)) {
-      return "female";
-    }
-    if (/male|man|david|mark|daniel|ravi|rishi|kabir|aarav|rohan|subho|biren|vikram|karthik|teja|leo|oliver|zain/.test(n)) {
-      return "male";
-    }
-    return "all";
-  }
-
-  function getAllAssistantVoices() {
-    const nativeVoices = loadSpeechVoices().map(v => ({
-      uri: v.voiceURI,
-      name: `${v.name} (${v.lang})`,
-      lang: v.lang || "en-IN",
-      gender: inferVoiceGender(v.name),
-      nativeVoice: v,
-      preset: null
-    }));
-
-    const existingLangs = new Set(nativeVoices.map(v => String(v.lang || "").toLowerCase().slice(0, 2)));
-    const presets = PRESET_VOICE_PROFILES.map(p => {
-      const prefix = p.lang.toLowerCase().slice(0, 2);
-      const matchedNative = nativeVoices.find(nv => String(nv.lang || "").toLowerCase().startsWith(prefix)) ||
-        nativeVoices.find(nv => String(nv.lang || "").toLowerCase().startsWith("en")) ||
-        nativeVoices[0] || null;
-      return {
-        uri: p.uri,
-        name: `${p.name} [${p.lang}]${existingLangs.has(prefix) ? "" : " • Built-in"}`,
-        lang: p.lang,
-        gender: p.gender,
-        nativeVoice: matchedNative ? matchedNative.nativeVoice : null,
-        preset: p
-      };
-    });
-
-    return [...nativeVoices, ...presets];
-  }
-
-  if ("speechSynthesis" in window) {
-    loadSpeechVoices();
-    window.speechSynthesis.onvoiceschanged = () => {
-      loadSpeechVoices();
-      if ($("#voiceSettingsModal")?.classList.contains("open")) {
-        renderVoiceChoices();
-      }
-    };
-  }
-
-  function pickVoiceForLang(langCode, genderFilter = "all") {
-    const allVoices = getAllAssistantVoices();
-    if (!allVoices.length) return null;
-
-    const sweetClearKeywords = ["google", "india", "hindi", "aditi", "neerja", "lekha", "kavya", "simran", "ravi", "rishi", "priya", "aarav"];
-    const harshOrNasalKeywords = ["espeak", "compact", "robot"];
-    const lowerLang = String(langCode || "hi-IN").toLowerCase();
-    const basePrefix = lowerLang.split("-")[0];
-
-    const scored = allVoices.map(item => {
-      const name = String(item.name || "").toLowerCase();
-      const lang = String(item.lang || "").toLowerCase();
-      let score = 0;
-
-      if (lang === lowerLang) score += 24;
-      else if (lang.startsWith(basePrefix)) score += 16;
-      else if (lang.includes("in")) score += 8;
-
-      if (genderFilter && genderFilter !== "all") {
-        if (item.gender === genderFilter) score += 10;
-        else score -= 4;
-      }
-
-      if (!item.preset) score += 5;
-
-      for (const kw of sweetClearKeywords) {
-        if (name.includes(kw)) score += 6;
-      }
-      for (const bkw of harshOrNasalKeywords) {
-        if (name.includes(bkw)) score -= 12;
-      }
-
-      return { item, score };
-    });
-
-    scored.sort((a, b) => b.score - a.score);
-    return scored[0]?.item || allVoices[0];
-  }
-
-  function stripEmojisAndSymbols(str) {
-    return String(str || "")
-      .replace(/```[\s\S]*?```/g, " ")
-      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F900}-\u{1F9FF}\u{1F600}-\u{1F64F}]/gu, " ")
-      .replace(/[#*`_~|•■□▪▫◆◇▲▼►◄→←↑↓]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function cleanTextForSpeech(rawText, containerEl) {
-    let textFromDom = "";
-    if (containerEl) {
-      const clone = containerEl.cloneNode(true);
-      clone.querySelectorAll("pre, .msg-actions, .code-head, .media-card").forEach(el => el.remove());
-      textFromDom = clone.innerText || clone.textContent || "";
-    }
-    const preferred = String(rawText || "").trim().length >= String(textFromDom || "").trim().length
-      ? (rawText || textFromDom || "")
-      : (textFromDom || rawText || "");
-    const result = stripEmojisAndSymbols(preferred);
-    return result.trim() || "Hello.";
-  }
-
-  function detectSpeechLang(text) {
-    if (selectedVoiceLang && selectedVoiceLang !== "auto") return selectedVoiceLang;
-    if (/[\u0980-\u09FF]/.test(text)) {
-      if (/\b(অসমীয়া|আমাৰ|তোমাৰ|কওক|ধন্যবাদ)\b/.test(text)) return "as-IN";
-      return "bn-IN";
-    }
-    if (/[\u0900-\u097F]/.test(text)) return "hi-IN";
-    if (/[\u0B80-\u0BFF]/.test(text)) return "ta-IN";
-    if (/[\u0C00-\u0C7F]/.test(text)) return "te-IN";
-    if (/[\u0C80-\u0CFF]/.test(text)) return "kn-IN";
-    if (/[\u0D00-\u0D7F]/.test(text)) return "ml-IN";
-    if (/[\u0A80-\u0AFF]/.test(text)) return "gu-IN";
-    if (/[\u0A00-\u0A7F]/.test(text)) return "pa-IN";
-    if (/\b(kya|hai|hain|main|tum|mera|meri|kar|karo|karna|nahi|haan|bhai|achha|theek|samajh|batao|dekho|sunao|namaste|kaise|hoon|aap)\b/i.test(text)) return "hi-IN";
-    if (/[\u0600-\u06FF]/.test(text)) return "ur-PK";
-    if (/[\u4E00-\u9FFF]/.test(text)) return "zh-CN";
-    if (/[\u3040-\u30FF]/.test(text)) return "ja-JP";
-    return "en-IN";
-  }
-
-  function splitTextIntoSpeechChunks(cleanText) {
-    const normalized = String(cleanText || "").trim();
-    if (!normalized) return ["Hello."];
-    const rawParts = normalized.match(/[^.!?।]+[.!?।]*|[^.!?।]+$/g) || [normalized];
-    const chunks = [];
-    for (const part of rawParts) {
-      const t = part.trim();
-      if (!t) continue;
-      if (t.length <= 180) {
-        chunks.push(t);
-      } else {
-        const words = t.split(/\s+/);
-        let cur = "";
-        for (const w of words) {
-          if ((cur + " " + w).trim().length > 180) {
-            if (cur.trim()) chunks.push(cur.trim());
-            cur = w;
-          } else {
-            cur = (cur + " " + w).trim();
-          }
-        }
-        if (cur.trim()) chunks.push(cur.trim());
-      }
-    }
-    return chunks.length ? chunks : [normalized];
-  }
-
-  function clearSpeechTimers() {
-    if (ttsWatchdog) {
-      clearTimeout(ttsWatchdog);
-      ttsWatchdog = null;
-    }
-    if (ttsSpeakDelayTimer) {
-      clearTimeout(ttsSpeakDelayTimer);
-      ttsSpeakDelayTimer = null;
-    }
-  }
-
-  function setVoicePopupState(isOpen, paused = false) {
-    ttsPaused = paused;
-    if (isOpen) {
-      voiceTopPopup.classList.add("open");
-      voicePopupToggleBtn.textContent = paused ? "▶" : "▮▮";
-    } else {
-      voiceTopPopup.classList.remove("open");
-      voicePopupToggleBtn.textContent = "▮▮";
-    }
-  }
-
-  function resetVisualSpeakState() {
-    $("#liveBtn")?.classList.remove("active-wave");
-    document.querySelectorAll(".speak-btn").forEach(btn => {
-      btn.classList.remove("speaking");
-      btn.innerHTML = SPEAKER_SVG;
-    });
-  }
-
-  function stopSpeechPlayback(resetPosition = false) {
-    ttsPlaybackToken++;
-    clearSpeechTimers();
-
-    try {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    } catch (_) {}
-
-    ttsCurrentUtterance = null;
-    ttsPlaying = false;
-    ttsPaused = false;
-
-    if (resetPosition) {
-      ttsChunks = [];
-      ttsChunkIndex = 0;
-      ttsCurrentText = "";
-      ttsCurrentButton = null;
-    }
-
-    resetVisualSpeakState();
-    setVoicePopupState(false, false);
-  }
-
-  function pauseSpeechPlayback(showPopup = true) {
-    if (!("speechSynthesis" in window)) return false;
-
-    ttsPlaybackToken++;
-    clearSpeechTimers();
-
-    try {
-      window.speechSynthesis.cancel();
-    } catch (_) {}
-
-    ttsCurrentUtterance = null;
-    ttsPlaying = false;
-    ttsPaused = true;
-
-    resetVisualSpeakState();
-    setVoicePopupState(showPopup, true);
-
-    return true;
-  }
-
-  function resumeSpeechPlayback() {
-    if (!("speechSynthesis" in window)) return false;
-    if (!ttsChunks.length) return false;
-    startPlaybackFromChunk(ttsChunkIndex, ttsCurrentButton);
-    return true;
-  }
-
-  function startPlaybackFromChunk(startChunkIdx, btnEl) {
-    if (!("speechSynthesis" in window)) return;
-    if (!ttsChunks.length) return;
-
-    clearSpeechTimers();
-    const token = ++ttsPlaybackToken;
-    const safeIdx = Math.max(0, Math.min(Number(startChunkIdx) || 0, ttsChunks.length - 1));
-    ttsChunkIndex = safeIdx;
-    ttsCurrentButton = btnEl || ttsCurrentButton;
-
-    let phrase = String(ttsChunks[safeIdx] || "").trim() || "Hello.";
-    if (phrase.length <= 16 && !/[.!?।]$/.test(phrase)) {
-      phrase = `${phrase}.`;
-    }
-
-    try {
-      window.speechSynthesis.cancel();
-    } catch (_) {}
-
-    ttsPlaying = true;
-    ttsPaused = false;
-    resetVisualSpeakState();
-    setVoicePopupState(true, false);
-
-    if (ttsCurrentButton) {
-      ttsCurrentButton.classList.add("speaking");
-    } else {
-      $("#liveBtn")?.classList.add("active-wave");
-    }
-
-    const chosenProfile = getAllAssistantVoices().find(v => v.uri === selectedVoiceURI) || null;
-    const lang = (selectedVoiceLang && selectedVoiceLang !== "auto")
-      ? selectedVoiceLang
-      : detectSpeechLang(phrase);
-    const matchedVoice = (chosenProfile && (selectedVoiceLang === "auto" || chosenProfile.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0, 2))))
-      ? chosenProfile
-      : pickVoiceForLang(lang, $("#voiceGenderSelect")?.value || "all");
-
-    const utter = new SpeechSynthesisUtterance(phrase);
-    ttsCurrentUtterance = utter;
-    utter.lang = matchedVoice?.lang || lang;
-    if (matchedVoice?.nativeVoice) {
-      utter.voice = matchedVoice.nativeVoice;
-    }
-    if (matchedVoice?.preset) {
-      utter.rate = matchedVoice.preset.rate || 0.96;
-      utter.pitch = matchedVoice.preset.pitch || 1.05;
-    } else {
-      utter.rate = phrase.length <= 16 ? 0.92 : 0.98;
-      utter.pitch = 1.05;
-    }
-    utter.volume = 1.0;
-
-    let advanced = false;
-
-    function finishAll() {
-      if (token !== ttsPlaybackToken) return;
-      clearSpeechTimers();
-      ttsCurrentUtterance = null;
-      ttsPlaying = false;
-      ttsPaused = false;
-      ttsChunkIndex = 0;
-      resetVisualSpeakState();
-      setVoicePopupState(false, false);
-    }
-
-    function advanceOrFinish() {
-      if (advanced || token !== ttsPlaybackToken) return;
-      advanced = true;
-      clearSpeechTimers();
-      if (safeIdx + 1 < ttsChunks.length) {
-        ttsChunkIndex = safeIdx + 1;
-        setTimeout(() => {
-          if (token === ttsPlaybackToken) {
-            startPlaybackFromChunk(safeIdx + 1, ttsCurrentButton);
-          }
-        }, 70);
-      } else {
-        finishAll();
-      }
-    }
-
-    utter.onend = function() {
-      advanceOrFinish();
-    };
-
-    utter.onerror = function(event) {
-      if (token !== ttsPlaybackToken) return;
-      if (event && (event.error === "canceled" || event.error === "interrupted")) {
-        clearSpeechTimers();
-        return;
-      }
-      advanceOrFinish();
-    };
-
-    const estimatedMs = Math.max(6000, phrase.length * 110 + 3000);
-    ttsWatchdog = setTimeout(() => {
-      if (token !== ttsPlaybackToken || advanced) return;
-      if (!window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-        advanceOrFinish();
-      }
-    }, estimatedMs);
-
-    ttsSpeakDelayTimer = setTimeout(() => {
-      if (token !== ttsPlaybackToken) return;
-      try {
-        window.speechSynthesis.resume();
-        window.speechSynthesis.speak(utter);
-      } catch (_) {
-        advanceOrFinish();
-      }
-    }, 55);
-  }
-
-  function speakMessageText(text, btnEl) {
-    if (!("speechSynthesis" in window)) return;
-
-    const clean = stripEmojisAndSymbols(text || "").trim() || "Hello.";
-
-    if (ttsPlaying && ttsCurrentText === clean && (!btnEl || btnEl === ttsCurrentButton)) {
-      pauseSpeechPlayback(true);
-      return;
-    }
-
-    if (ttsCurrentText === clean && ttsChunks.length > 0 && ttsChunkIndex < ttsChunks.length) {
-      ttsCurrentButton = btnEl || ttsCurrentButton;
-      startPlaybackFromChunk(ttsChunkIndex, btnEl);
-      return;
-    }
-
-    stopSpeechPlayback(true);
-    ttsCurrentText = clean;
-    ttsChunks = splitTextIntoSpeechChunks(clean);
-    ttsChunkIndex = 0;
-    ttsCurrentButton = btnEl || null;
-    startPlaybackFromChunk(0, btnEl);
-  }
-
-  voicePopupToggleBtn.addEventListener("click", () => {
-    if (!("speechSynthesis" in window)) return;
-    if (ttsPlaying) {
-      pauseSpeechPlayback(true);
-    } else if (ttsChunks.length > 0) {
-      resumeSpeechPlayback();
-    }
-  });
-
-  voicePopupCloseBtn.addEventListener("click", () => { stopSpeechPlayback(true); });
-
-  const voiceModal = $("#voiceSettingsModal");
-  const voiceSelectEl = $("#voiceSelect");
-  const voiceGenderEl = $("#voiceGenderSelect");
-  const voiceLangEl = $("#voiceLangSelect");
-
-  function renderVoiceChoices() {
-    if (!voiceSelectEl) return;
-    if (voiceLangEl && selectedVoiceLang) {
-      voiceLangEl.value = selectedVoiceLang;
-    }
-    const langFilter = voiceLangEl ? voiceLangEl.value : "auto";
-    const genderFilter = voiceGenderEl ? voiceGenderEl.value : "all";
-    const allVoices = getAllAssistantVoices();
-
-    const filtered = allVoices.filter(v => {
-      if (genderFilter !== "all" && v.gender !== genderFilter) return false;
-      if (langFilter && langFilter !== "auto") {
-        const vLang = String(v.lang || "").toLowerCase();
-        const targetLower = langFilter.toLowerCase();
-        const targetPrefix = targetLower.split("-")[0];
-        if (!vLang.startsWith(targetPrefix) && vLang !== targetLower) return false;
-      }
-      return true;
-    });
-
-    const listToShow = filtered.length ? filtered : allVoices;
-    voiceSelectEl.innerHTML = "";
-    listToShow.forEach(v => {
-      const option = document.createElement("option");
-      option.value = v.uri;
-      option.textContent = v.name;
-      option.selected = v.uri === selectedVoiceURI;
-      voiceSelectEl.appendChild(option);
-    });
-    if (listToShow.length && !listToShow.some(x => x.uri === selectedVoiceURI)) {
-      voiceSelectEl.selectedIndex = 0;
-    }
-  }
-
-  $("#voiceSettingsBtn").addEventListener("click", () => { renderVoiceChoices(); voiceModal.classList.add("open"); });
-  $("#voiceCloseBtn").addEventListener("click", () => voiceModal.classList.remove("open"));
-  voiceLangEl?.addEventListener("change", () => {
-    selectedVoiceLang = voiceLangEl.value || "auto";
-    renderVoiceChoices();
-  });
-  voiceGenderEl?.addEventListener("change", renderVoiceChoices);
-
-  $("#voicePreviewBtn").addEventListener("click", () => {
-    if (!("speechSynthesis" in window)) return;
-    const chosenUri = voiceSelectEl.value;
-    const allVoices = getAllAssistantVoices();
-    const chosen = allVoices.find(x => x.uri === chosenUri) || pickVoiceForLang(selectedVoiceLang === "auto" ? "hi-IN" : selectedVoiceLang, voiceGenderEl.value);
-    if (!chosen) return;
-
-    stopSpeechPlayback(true);
-    const sampleText = chosen.preset?.sample || (
-      String(chosen.lang || "").toLowerCase().startsWith("hi")
-        ? "नमस्ते, मैं राम जीपीटी हूँ।"
-        : "Hello, I am RAM GPT."
-    );
-    const u = new SpeechSynthesisUtterance(sampleText);
-    u.lang = chosen.lang || "hi-IN";
-    if (chosen.nativeVoice) u.voice = chosen.nativeVoice;
-    if (chosen.preset) {
-      u.rate = chosen.preset.rate || 0.96;
-      u.pitch = chosen.preset.pitch || 1.05;
-    } else {
-      u.rate = 0.96;
-      u.pitch = 1.05;
-    }
-    try {
-      window.speechSynthesis.resume();
-      window.speechSynthesis.speak(u);
-    } catch (_) {}
-  });
-
-  $("#voiceSaveBtn").addEventListener("click", () => {
-    selectedVoiceLang = voiceLangEl?.value || "auto";
-    selectedVoiceURI = voiceSelectEl.value || "";
-    try {
-      localStorage.setItem(VOICE_LANG_STORAGE_KEY, selectedVoiceLang);
-      localStorage.setItem(VOICE_STORAGE_KEY, selectedVoiceURI);
-    } catch (_) {}
-    voiceModal.classList.remove("open");
-  });
-
-  // Realtime speech-to-speech assistant (WebRTC). Voice runs independently from chat/photo uploads.
-  let livePc = null;
-  let liveDc = null;
-  let liveMicStream = null;
-  let liveAssistantActive = false;
-  let liveAssistantMinimized = false;
-  let liveAssistantReplyBuffer = "";
-  const livePanel = $("#liveAssistantPanel");
-  const liveStatus = $("#liveAssistantStatus");
-  const liveRestoreBtn = $("#liveRestoreBtn");
-
-  function setLiveStatus(text) { if (liveStatus) liveStatus.textContent = text; }
-  function showLivePanel() {
-    liveAssistantMinimized = false;
-    livePanel.classList.add("open");
-    livePanel.classList.remove("minimized");
-    liveRestoreBtn.classList.remove("show");
-  }
-  function minimizeLivePanel() {
-    liveAssistantMinimized = true;
-    livePanel.classList.remove("open");
-    livePanel.classList.add("minimized");
-    liveRestoreBtn.classList.add("show");
-  }
-  function sendLiveText(text) {
-    if (!liveDc || liveDc.readyState !== "open") return false;
-    liveDc.send(JSON.stringify({type:"conversation.item.create",item:{type:"message",role:"user",content:[{type:"input_text",text}]}}));
-    liveDc.send(JSON.stringify({type:"response.create",response:{output_modalities:["audio"]}}));
-    return true;
-  }
-  function addLiveTranscript(role, text) {
-    const clean = String(text || "").trim();
-    if (!clean) return;
-    const html = `<p>${escapeHTML(clean).replace(/\n/g,"<br>")}</p>`;
-    addMessage(role, html, clean, true);
-  }
-  async function startLiveAssistant() {
-    if (liveAssistantActive) { showLivePanel(); return; }
-    if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
-      addLiveTranscript("assistant", "Live voice ke liye updated browser aur microphone permission zaroori hai.");
-      return;
-    }
-    const btn = $("#liveBtn");
-    btn.disabled = true;
-    liveAssistantReplyBuffer = "";
-    setLiveStatus("Microphone permission maang raha hai...");
-    showLivePanel();
-    try {
-      const tokenRes = await fetch("/api/realtime/session", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});
-      const tokenData = await tokenRes.json().catch(()=>({}));
-      if (!tokenRes.ok || !tokenData.client_secret) throw new Error(tokenData.error || "Realtime API key/configuration missing.");
-      liveMicStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
-      livePc = new RTCPeerConnection();
-      const audioEl = document.createElement("audio"); audioEl.autoplay = true; audioEl.playsInline = true; audioEl.style.display = "none"; document.body.appendChild(audioEl);
-      livePc.ontrack = e => { audioEl.srcObject = e.streams[0]; audioEl.play().catch(()=>{}); };
-      liveMicStream.getTracks().forEach(track => livePc.addTrack(track, liveMicStream));
-      liveDc = livePc.createDataChannel("oai-events");
-      liveDc.onopen = () => { liveAssistantActive = true; setLiveStatus("Live hai — bolkar baat karein, chat/photo bhi bhej sakte hain."); btn.classList.add("listening"); btn.title="Live voice active"; };
-      liveDc.onmessage = event => {
-        let data; try { data = JSON.parse(event.data); } catch (_) { return; }
-        if (data.type === "input_audio_buffer.speech_started") setLiveStatus("Aapki baat sun raha hoon...");
-        if (data.type === "input_audio_buffer.speech_stopped") setLiveStatus("Aapki baat samajh raha hoon...");
-        if (data.type === "conversation.item.input_audio_transcription.completed" && data.transcript) addLiveTranscript("user", data.transcript);
-        if (data.type === "response.output_audio_transcript.delta" || data.type === "response.audio_transcript.delta") liveAssistantReplyBuffer += data.delta || "";
-        if (data.type === "response.output_text.delta") liveAssistantReplyBuffer += data.delta || "";
-        if (data.type === "response.output_audio_transcript.done" || data.type === "response.audio_transcript.done" || data.type === "response.output_text.done") {
-          if (liveAssistantReplyBuffer.trim()) { addLiveTranscript("assistant", liveAssistantReplyBuffer); liveAssistantReplyBuffer = ""; }
-        }
-        if (data.type === "response.done") {
-          if (liveAssistantReplyBuffer.trim()) { addLiveTranscript("assistant", liveAssistantReplyBuffer); liveAssistantReplyBuffer = ""; }
-          setLiveStatus("Live hai — aap bol sakte hain.");
-        }
-        if (data.type === "error") setLiveStatus(data.error?.message || "Voice error");
-      };
-      livePc.onconnectionstatechange = () => {
-        if (livePc && ["failed","disconnected","closed"].includes(livePc.connectionState)) {
-          liveAssistantActive = false;
-          setLiveStatus("Connection ruk gaya. Dobara Live start karein.");
-        }
-      };
-      const offer = await livePc.createOffer();
-      await livePc.setLocalDescription(offer);
-      const sdpRes = await fetch("https://api.openai.com/v1/realtime/calls", {method:"POST",headers:{Authorization:`Bearer ${tokenData.client_secret}`,"Content-Type":"application/sdp"},body:offer.sdp});
-      if (!sdpRes.ok) throw new Error(`Realtime connection failed (${sdpRes.status}): ${(await sdpRes.text()).slice(0,220)}`);
-      const answerSdp = await sdpRes.text();
-      await livePc.setRemoteDescription({type:"answer",sdp:answerSdp});
-    } catch (error) {
-      await stopLiveAssistant(false);
-      setLiveStatus(error.message || "Live voice start nahi hua.");
-      addLiveTranscript("assistant", "Live Voice Error: " + (error.message || "Unknown error"));
-    } finally { btn.disabled = false; }
-  }
-  async function stopLiveAssistant(hide = true) {
-    liveAssistantActive = false;
-    liveAssistantReplyBuffer = "";
-    try { liveDc?.close(); } catch (_) {}
-    try { livePc?.close(); } catch (_) {}
-    liveDc = null; livePc = null;
-    if (liveMicStream) liveMicStream.getTracks().forEach(t => t.stop());
-    liveMicStream = null;
-    document.querySelectorAll("audio[autoplay]").forEach(a => { if (!a.controls) { a.pause(); a.srcObject = null; a.remove(); } });
-    $("#liveBtn").classList.remove("listening");
-    $("#liveBtn").title = "Start Live Voice";
-    if (hide) { livePanel.classList.remove("open"); liveRestoreBtn.classList.remove("show"); }
-    setLiveStatus("Voice session band hai.");
-  }
-  $("#liveBtn").addEventListener("click", () => liveAssistantActive ? stopLiveAssistant(true) : startLiveAssistant());
-  $("#liveMinimizeBtn").addEventListener("click", minimizeLivePanel);
-  liveRestoreBtn.addEventListener("click", showLivePanel);
-  $("#liveEndBtn").addEventListener("click", () => stopLiveAssistant(true));
-  window.addEventListener("pagehide", () => { if (liveMicStream) liveMicStream.getTracks().forEach(t => t.stop()); });
-
-  function escapeHTML(s) {
-    return String(s).replace(/[&<>"']/g, c => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-  }
-
-  function renderMarkdown(text) {
-    let safe = escapeHTML(String(text || ""));
-    safe = safe.replace(
-      /```([a-zA-Z0-9_+#.-]*)\n?([\s\S]*?)```/g,
-      (_, lang, code) => `
-      <pre>
-        <div class="code-head">
-          <span>${escapeHTML(lang || "Code")}</span>
-          <button class="copy-btn" type="button">Copy</button>
-        </div>
-        <code>${code}</code>
-      </pre>`
-    );
-    safe = safe.replace(/^###\s+(.*)$/gm, "<h4>$1</h4>");
-    safe = safe.replace(/^##\s+(.*)$/gm, "<h3>$1</h3>");
-    safe = safe.replace(/^#\s+(.*)$/gm, "<h3>$1</h3>");
-    safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
-    safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-
-    return safe
-      .split(/\n{2,}/)
-      .map(block => {
-        const trimmed = block.trim();
-        if (!trimmed) return "";
-        if (/^<(h3|h4|pre)/.test(trimmed)) return trimmed;
-        const lines = trimmed.split("\n");
-        const isList = lines.every(l => /^\s*[-*]\s+/.test(l));
-        if (isList) {
-          const items = lines.map(l => `<li>${l.replace(/^\s*[-*]\s+/, "")}</li>`).join("");
-          return `<ul>${items}</ul>`;
-        }
-        return `<p>${trimmed.replace(/\n/g, "<br>")}</p>`;
-      })
-      .join("");
-  }
-
-  function appendMessageDom(role, html, raw = "") {
-    $("#welcome")?.classList.add("hidden");
-    const row = document.createElement("article");
-    row.className = "msg " + role;
-    const actionsHtml = role === "assistant"
-      ? `<div class="msg-actions"><button class="speak-btn" type="button" title="Voice">${SPEAKER_SVG}</button></div>`
-      : "";
-    row.innerHTML = `
-      <div class="avatar">${role === "user" ? "Y" : "R"}</div>
-      <div class="bubble"><div class="content">${html}</div>${actionsHtml}</div>
-    `;
-    messagesEl.appendChild(row);
-    row.dataset.raw = typeof raw === "string" ? raw : String(raw || "");
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-    return row.querySelector(".content");
-  }
-
-  function addMessage(role, html, raw = "", save = true) {
-    const cleanRaw = typeof raw === "string" ? raw : String(raw || "");
-    const contentEl = appendMessageDom(role, html, cleanRaw);
-    if (save) {
-      saveMessageToActiveSession(role, html, cleanRaw);
-    }
-    return contentEl;
-  }
-
-  messagesEl.addEventListener("click", async e => {
-    const speakBtn = e.target.closest(".speak-btn");
-    if (speakBtn) {
-      const bubble = speakBtn.closest(".bubble");
-      const contentBox = bubble?.querySelector(".content");
-      const articleEl = speakBtn.closest(".msg");
-      const rawStored = articleEl?.dataset?.raw || "";
-      const spokenText = cleanTextForSpeech(rawStored, contentBox);
-      speakMessageText(spokenText, speakBtn);
-      return;
-    }
-
-    const btn = e.target.closest(".copy-btn");
-    if (!btn) return;
-    const code = btn.closest("pre")?.querySelector("code")?.innerText;
-    if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-      btn.textContent = "Copied ✓";
-      btn.classList.add("done");
-      setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1800);
-    } catch { btn.textContent = "Copy failed"; }
-  });
-
-  function setBusy(v) {
-    busy = v;
-    syncActionButtons();
-  }
-
-  function loadImageElement(srcUrl) {
-    return new Promise((resolve, reject) => {
-      if (!srcUrl) return resolve(null);
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error("Image load failed"));
-      img.src = srcUrl;
-    });
-  }
-
-  async function buildFramePreview(promptText, fileObj, dataUrl) {
-    const sourceImg = (fileObj && fileObj.type && fileObj.type.startsWith("image/") && dataUrl)
-      ? await loadImageElement(dataUrl)
-      : null;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = sourceImg ? (sourceImg.naturalWidth || 800) : 800;
-    canvas.height = sourceImg ? (sourceImg.naturalHeight || 800) : 800;
-    const ctx = canvas.getContext("2d");
-
-    const rawPrompt = String(promptText || "").trim();
-    const lower = rawPrompt.toLowerCase();
-
-    if (sourceImg && !rawPrompt) {
-      ctx.drawImage(sourceImg, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/png");
-    }
-
-    let filterCss = "none";
-    if (/neon|cyber|gaming|glow|rgb/i.test(lower)) {
-      filterCss = "contrast(1.25) saturate(1.55) brightness(1.05)";
-    } else if (/vintage|retro|old|film|sepia|warm|sunset/i.test(lower)) {
-      filterCss = "sepia(0.55) contrast(1.1) saturate(1.25)";
-    } else if (/dark|night|shadow|moody/i.test(lower)) {
-      filterCss = "brightness(0.85) contrast(1.3) saturate(1.15)";
-    } else if (/bw|black\s*and\s*white|grayscale|mono/i.test(lower)) {
-      filterCss = "grayscale(1) contrast(1.2)";
-    } else if (/blur/i.test(lower)) {
-      filterCss = "blur(4px)";
-    }
-
-    if (!sourceImg) {
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#0b1122");
-      grad.addColorStop(0.5, "#1d2747");
-      grad.addColorStop(1, "#091826");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    } else {
-      ctx.save();
-      ctx.filter = filterCss;
-      ctx.drawImage(sourceImg, 0, 0, canvas.width, canvas.height);
-      ctx.restore();
-    }
-
-    if (/neon|cyber|gaming|glow|border|rgb/i.test(lower)) {
-      const borderW = Math.max(6, Math.round(Math.min(canvas.width, canvas.height) * 0.015));
-      const borderGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      borderGrad.addColorStop(0, "#ff2a5f");
-      borderGrad.addColorStop(0.5, "#00d9f5");
-      borderGrad.addColorStop(1, "#b517ff");
-      ctx.strokeStyle = borderGrad;
-      ctx.lineWidth = borderW;
-      ctx.strokeRect(borderW, borderW, canvas.width - borderW * 2, canvas.height - borderW * 2);
-    }
-
-    if (rawPrompt) {
-      const barH = Math.max(68, Math.round(canvas.height * 0.12));
-      const yPos = canvas.height - barH;
-      ctx.fillStyle = "rgba(8, 11, 19, 0.85)";
-      ctx.fillRect(0, yPos, canvas.width, barH);
-
-      const fontSize = Math.max(22, Math.round(barH * 0.4));
-      ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(rawPrompt.slice(0, 50), canvas.width / 2, yPos + barH * 0.5);
-    }
-
-    return canvas.toDataURL("image/png");
-  }
-
-  function createWavAudioUrl(labelText) {
-    const sampleRate = 22050;
-    const duration = 1.5;
-    const numSamples = sampleRate * duration;
-    const buffer = new ArrayBuffer(44 + numSamples * 2);
-    const view = new DataView(buffer);
-
-    const writeStr = (offset, str) => {
-      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-    };
-
-    writeStr(0, "RIFF");
-    view.setUint32(4, 36 + numSamples * 2, true);
-    writeStr(8, "WAVE");
-    writeStr(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, "data");
-    view.setUint32(40, numSamples * 2, true);
-
-    const baseFreq = 440 + ((String(labelText || "Audio").length % 8) * 35);
-    for (let i = 0; i < numSamples; i++) {
-      const t = i / sampleRate;
-      const env = Math.exp(-2.2 * t);
-      const sample = Math.sin(2 * Math.PI * baseFreq * t) * 0.35 * env;
-      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 0x7fff, true);
-    }
-
-    const blob = new Blob([buffer], { type: "audio/wav" });
-    return URL.createObjectURL(blob);
-  }
-
-  function buildEditablePdfBlob(titleText, bodyText, sourceFileName) {
-    const cleanTitle = String(titleText || "Edited PDF").replace(/[()\\]/g, "");
-    const cleanBody = String(bodyText || `Source: ${sourceFileName || "Document"}`).replace(/[()\\]/g, "");
-    const streamContent = `BT /F1 18 Tf 50 720 Td (${cleanTitle}) Tj 0 -34 Td /F1 12 Tf (${cleanBody}) Tj ET`;
-    const pdf = `%PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
-4 0 obj << /Length ${streamContent.length} >> stream
-${streamContent}
-endstream endobj
-5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 0000 n 
-0000000058 0000 n 
-0000000115 0000 n 
-0000000241 0000 n 
-0000000390 0000 n 
-trailer << /Size 6 /Root 1 0 R >>
-startxref
-460
-%%EOF`;
-    const blob = new Blob([pdf], { type: "application/pdf" });
-    return URL.createObjectURL(blob);
-  }
-
-  function crc32Table() {
-    const table = new Uint32Array(256);
-    for (let i = 0; i < 256; i++) {
-      let c = i;
-      for (let k = 0; k < 8; k++) {
-        c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-      }
-      table[i] = c >>> 0;
-    }
-    return table;
-  }
-  const CRC_TABLE = crc32Table();
-
-  function calcCrc32(bytes) {
-    let crc = 0xffffffff;
-    for (let i = 0; i < bytes.length; i++) {
-      crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
-    }
-    return (crc ^ 0xffffffff) >>> 0;
-  }
-
-  function buildSingleFileZipBlob(fileName, uint8Data) {
-    const encoder = new TextEncoder();
-    const nameBytes = encoder.encode(String(fileName || "file.txt"));
-    const data = uint8Data instanceof Uint8Array ? uint8Data : encoder.encode(String(uint8Data || ""));
-    const crc = calcCrc32(data);
-    const size = data.length;
-
-    const localHeader = new Uint8Array(30 + nameBytes.length);
-    const lv = new DataView(localHeader.buffer);
-    lv.setUint32(0, 0x04034b50, true);
-    lv.setUint16(4, 20, true);
-    lv.setUint16(6, 0x0800, true);
-    lv.setUint16(8, 0, true);
-    lv.setUint16(10, 0, true);
-    lv.setUint16(12, 0x0021, true);
-    lv.setUint32(14, crc, true);
-    lv.setUint32(18, size, true);
-    lv.setUint32(22, size, true);
-    lv.setUint16(26, nameBytes.length, true);
-    lv.setUint16(28, 0, true);
-    localHeader.set(nameBytes, 30);
-
-    const centralHeader = new Uint8Array(46 + nameBytes.length);
-    const cv = new DataView(centralHeader.buffer);
-    cv.setUint32(0, 0x02014b50, true);
-    cv.setUint16(4, 20, true);
-    cv.setUint16(6, 20, true);
-    cv.setUint16(8, 0x0800, true);
-    cv.setUint16(10, 0, true);
-    cv.setUint16(12, 0, true);
-    cv.setUint16(14, 0x0021, true);
-    cv.setUint32(16, crc, true);
-    cv.setUint32(20, size, true);
-    cv.setUint32(24, size, true);
-    cv.setUint16(28, nameBytes.length, true);
-    cv.setUint16(30, 0, true);
-    cv.setUint16(32, 0, true);
-    cv.setUint16(34, 0, true);
-    cv.setUint16(36, 0, true);
-    cv.setUint32(38, 0, true);
-    cv.setUint32(42, 0, true);
-    centralHeader.set(nameBytes, 46);
-
-    const centralOffset = localHeader.length + data.length;
-    const centralSize = centralHeader.length;
-
-    const eocd = new Uint8Array(22);
-    const ev = new DataView(eocd.buffer);
-    ev.setUint32(0, 0x06054b50, true);
-    ev.setUint16(4, 0, true);
-    ev.setUint16(6, 0, true);
-    ev.setUint16(8, 1, true);
-    ev.setUint16(10, 1, true);
-    ev.setUint32(12, centralSize, true);
-    ev.setUint32(16, centralOffset, true);
-    ev.setUint16(20, 0, true);
-
-    const zipBlob = new Blob([localHeader, data, centralHeader, eocd], { type: "application/zip" });
-    return URL.createObjectURL(zipBlob);
-  }
-
-  function sanitizeZipBaseName(raw) {
-    const cleaned = String(raw || "")
-      .replace(/\b(mera|jo|code|court|bheja|likh|diya|isko|ek|mein|hai|zip|zib|file|banao|bana|banakar|do|de|create|make|generate|karo|kar)\b/gi, " ")
-      .replace(/[^a-zA-Z0-9_-]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 32);
-    return cleaned || "ram-gpt-code";
-  }
-
-  function detectCodeExtension(langHint, bodyText) {
-    const l = String(langHint || "").toLowerCase();
-    const b = String(bodyText || "");
-    if (l.includes("html") || /<!doctype html|<html[\s>]|<body[\s>]|<div[\s>]/i.test(b)) return ".html";
-    if (l.includes("css") || (/\{[\s\S]*?:[\s\S]*?;[\s\S]*?\}/i.test(b) && !/function\s*\(|const\s+|let\s+/.test(b))) return ".css";
-    if (l.includes("json") || (/^\s*[\{\[]/.test(b) && !/function\s*\(|const\s+|let\s+/.test(b))) return ".json";
-    if (l.includes("py") || l.includes("python") || /\bdef\s+\w+\s*\(/.test(b)) return ".py";
-    if (l.includes("php") || /<\?php/i.test(b)) return ".php";
-    if (l.includes("cpp") || l.includes("c++") || /#include\s*</.test(b)) return ".cpp";
-    if (l.includes("js") || l.includes("javascript") || l.includes("cjs") || l.includes("mjs") || /\b(function|const|let|var|require|export)\b/.test(b)) return ".js";
-    return ".txt";
-  }
-
-  function isRealCodeText(str) {
-    const s = String(str || "").trim();
-    if (!s || /^ZIP created:/i.test(s)) return false;
-    if (/cat\s*>\s*\S+\.b64/i.test(s)) return false;
-    return /<!doctype html|<html[\s>]|<head[\s>]|<body[\s>]|<script[\s>]|<style[\s>]|<div[\s>]|function\s*\w*\s*\(|=>|\b(const|let|var|import|export|require|class|def|SELECT|INSERT|CREATE TABLE)\b|#include\s*<|<\?php/i.test(s);
-  }
-
-  function extractMatchingCode(sessionObj, promptText) {
-    const msgs = Array.isArray(sessionObj?.messages) ? sessionObj.messages : [];
-    const wantedTypeMatch = String(promptText || "").match(/\b(html|css|js|javascript|json|python|py|php|cpp|c\+\+|sql)\b/i);
-    const wantedType = wantedTypeMatch ? wantedTypeMatch[1].toLowerCase() : "";
-
-    const candidates = [];
-
-    for (let i = msgs.length - 1; i >= 0; i--) {
-      const m = msgs[i];
-      if (!m || typeof m.raw !== "string") continue;
-      const raw = m.raw.trim();
-      if (!raw || /^ZIP created:/i.test(raw)) continue;
-
-      const fenceRegex = /```([a-zA-Z0-9_+#.-]*)\n([\s\S]*?)```/g;
-      let match;
-      while ((match = fenceRegex.exec(raw)) !== null) {
-        const codeBody = (match[2] || "").trim();
-        if (isRealCodeText(codeBody)) {
-          candidates.push({
-            role: m.role,
-            lang: (match[1] || "").toLowerCase(),
-            code: codeBody,
-            ext: detectCodeExtension(match[1], codeBody)
-          });
-        }
-      }
-
-      if (isRealCodeText(raw)) {
-        candidates.push({
-          role: m.role,
-          lang: "",
-          code: raw,
-          ext: detectCodeExtension("", raw)
-        });
-      }
-    }
-
-    if (wantedType) {
-      const normWanted = wantedType
-        .replace("javascript", "js")
-        .replace("python", "py")
-        .replace("c++", "cpp");
-      const typeMatch = candidates.find(c =>
-        c.lang.includes(wantedType) || c.ext.replace(".", "") === normWanted
-      );
-      if (typeMatch) return typeMatch;
-    }
-
-    return candidates[0] || null;
-  }
-
-  async function createZipFromInput(promptText, fileObj, sessionObj) {
-    if (fileObj) {
-      const ab = await fileObj.arrayBuffer();
-      const innerName = fileObj.name || "attached-file";
-      const customBase = sanitizeZipBaseName(promptText);
-      const zipName = (promptText && customBase !== "ram-gpt-code"
-        ? customBase
-        : innerName.replace(/\.[^.]+$/, "")) + ".zip";
-      const url = buildSingleFileZipBlob(innerName, new Uint8Array(ab));
-      return { url, zipName, innerName };
-    }
-
-    const found = extractMatchingCode(sessionObj, promptText);
-    if (!found || !found.code) {
-      return { errorText: "Chat mein koi code nahi mila. Pehle code bhejein ya paste karein, phir ZIP banane ko kahein." };
-    }
-
-    const baseName = sanitizeZipBaseName(promptText);
-    const zipName = `${baseName}.zip`;
-    const innerName = `${baseName}${found.ext}`;
-    const url = buildSingleFileZipBlob(innerName, found.code);
-    return { url, zipName, innerName };
-  }
-
-  async function readErrorMessage(response, fallback) {
-    const raw = await response.text().catch(() => "");
-    if (!raw) return fallback;
-    try {
-      const parsed = JSON.parse(raw);
-      return parsed.error || parsed.message || fallback;
-    } catch { return raw.slice(0, 220) || fallback; }
-  }
-
-  function isPhotoEditRequest(text) {
-    const q = String(text || "").toLowerCase();
-    return /(edit|change|replace|remove|erase|add|put|make|create|background|face|hair|dress|shirt|clothes|kapde|kapda|chehra|चेहरा|फोटो एडिट|बैकग्राउंड|हटा|हटाओ|जोड़|जोड़ो|बदलो|बदल दो|बना दो|लगा दो|पीछे|पिछला|फेस)/i.test(q);
-  }
-
-  async function requestPhotoEdit(file, promptText) {
-    const fd = new FormData();
-    if (file) fd.append("image", file, file.name || "photo.png");
-    fd.append("prompt", promptText);
-    const response = await fetch("/api/image", {
-      method: "POST",
-      signal: aborter?.signal,
-      body: fd
-    });
-    if (!response.ok) throw new Error(await readErrorMessage(response, "Photo editing failed. Check HF_TOKEN on the server."));
-    const result = await response.json();
-    if (!result.image) throw new Error("Image service did not return an edited image.");
-    return result.image;
-  }
-
-  async function sendMessage() {
-    if (busy) return;
-    if (isRecognizing && recognition) {
-      try { recognition.stop(); } catch (_) {}
-      isRecognizing = false;
-      $("#micBtn").classList.remove("listening");
-      $("#liveBtn").classList.remove("listening");
-    }
-    const text = promptEl.value.trim();
-    const hasFile = Boolean(selectedFile);
-    if (!text && !hasFile) return;
-
-    const creatorRegex = /(?:who\s+(?:made|created|built|developed)\s+you|who\s+is\s+your\s+(?:creator|developer|owner|maker)|who\s+are\s+you\s+made\s+by|your\s+creator|your\s+developer|your\s+maker|creator\s+name|owner\s+kaun\s+hai|kisne\s+(?:bhi\s+)?(?:banaya|banaaya)|tumko\s+kisne\s+banaya|tumhe\s+kisne\s+banaya|tujhe\s+kisne\s+banaya|aapko\s+kisne\s+banaya|banane\s+wala\s+kaun\s+hai|tumhara\s+creator\s+kaun\s+hai|তোমাকে\s+কে\s+বানিয়েছে|তোমাকে\s+কে\s+তৈরি\s+করেছে|تمہیں\s+کس\s+نے\s+بنایا|من\s+صنعك|من\s+خلقك|кто\s+тебя\s+создал|quien\s+te\s+creo|qui\s+t'a\s+créé|chi\s+ti\s+ha\s+creato|wer\s+hat\s+dich\s+erschaffen|谁创造了你|誰創造了你|あなたを作ったのは誰|누가\s+너를\s+만들었|तुम्हें\s+किसने\s+बनाया|तुम्हारा\s+निर्माता\s+कौन\s+है)/i;
-
-    if (!hasFile && creatorRegex.test(text)) {
-      const replyText = `
-🌟 **RAM GPT – MY CREATOR** 🌟
-
-❤️ My creator is **RAM BHAI**.
-
-👑 Ram Bhai is the creator and developer of RAM GPT.
-
-💻 He designed the concept, identity, interface and custom system of RAM GPT.
-
-🚀 **MY IDENTITY**
-I am RAM GPT, an AI assistant developed by Ram Bhai.
-
-📲 **CONTACT MY CREATOR**
-Telegram DM: @Indian_Hacker_rAM
-
-💎 Proud to be RAM GPT!
-`;
-      promptEl.value = "";
-      promptEl.style.height = "auto";
-      syncActionButtons();
-      addMessage("user", `<p>${escapeHTML(text)}</p>`, text, true);
-      addMessage("assistant", renderMarkdown(replyText), replyText, true);
-      return;
-    }
-
-    const currentFile = selectedFile;
-    const currentDataUrl = selectedDataUrl;
-    if (liveAssistantActive && !currentFile && text.trim() && liveDc?.readyState === "open") {
-      promptEl.value = "";
-      promptEl.style.height = "auto";
-      addLiveTranscript("user", text.trim());
-      if (!sendLiveText(text.trim())) addLiveTranscript("assistant", "Text voice session tak nahi pahunch saka. Dobara bhejein.");
-      syncActionButtons();
-      return;
-    }
-    const currentMode = MODE_ORDER.includes(mode) ? mode : "chat";
-    const sess = getActiveSession();
-
-    const recentHistory = sess.messages
-      .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.raw === "string" && m.raw.trim().length > 0)
-      .slice(-10)
-      .map(m => ({
-        role: m.role,
-        content: String(m.raw).trim()
-      }));
-
-    promptEl.value = "";
-    promptEl.style.height = "auto";
-    clearAttachment();
-
-    const rawUserRecord = text || currentFile?.name || "File";
-    const userHtml = `
-      ${text ? `<p>${escapeHTML(text)}</p>` : ""}
-      ${currentFile ? `<p><code>${escapeHTML(currentFile.name)}</code></p>` : ""}
-      ${currentFile && currentFile.type && currentFile.type.startsWith("image/") && currentDataUrl
-        ? `<div class="media-card"><img src="${currentDataUrl}" alt="Uploaded" /></div>`
-        : ""}
-    `;
-    addMessage("user", userHtml, rawUserRecord, true);
-
-    setBusy(true);
-    aborter = new AbortController();
-
-    try {
-      if (currentMode === "video-edit") {
-        const response = await fetch("/api/video", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: aborter.signal,
-          body: JSON.stringify({ prompt: text, fileName: currentFile?.name || "" })
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || "Video editing service is not configured on the server yet.");
-        addMessage("assistant", `<p>${escapeHTML(result.message || "Video request completed.")}</p>`, result.message || "Video request completed", true);
-        return;
-      }
-
-      if (currentMode === "video-to-audio") {
-        const audioUrl = createWavAudioUrl(text || currentFile?.name || "Audio");
-        const outHtml = `
-          <div class="media-card">
-            <audio controls src="${audioUrl}"></audio>
-            <a class="download" href="${audioUrl}" download="ram-gpt-audio.wav">Download Audio</a>
-          </div>
-          <div class="tick-badge">✓ Done</div>`;
-        addMessage("assistant", outHtml, text || "Video to audio", true);
-        return;
-      }
-
-      if (currentMode === "photo-to-video") {
-        const frame = await buildFramePreview(text, currentFile, currentDataUrl);
-        const outHtml = `
-          <div class="media-card">
-            <img src="${frame}" alt="Photo to video frame" />
-            <a class="download" href="${frame}" download="ram-gpt-photo-to-video.png">Download Frame</a>
-          </div>
-          <div class="tick-badge">✓ Done</div>`;
-        addMessage("assistant", outHtml, text || "Photo to video", true);
-        return;
-      }
-
-      if (currentMode === "pdf-edit") {
-        const pdfUrl = buildEditablePdfBlob(
-          text || "Edited PDF",
-          text || "Updated PDF document.",
-          currentFile?.name
-        );
-        const outHtml = `
-          <div class="media-card">
-            <p><code>ram-gpt-edited.pdf</code></p>
-            <a class="download" href="${pdfUrl}" download="ram-gpt-edited.pdf">Download PDF</a>
-          </div>
-          <div class="tick-badge">✓ Done</div>`;
-        addMessage("assistant", outHtml, text || "PDF file editing", true);
-        return;
-      }
-
-      const wantsZip = currentMode === "zip-create" || /\b(zip|zib)\b/i.test(text);
-      if (wantsZip) {
-        const result = await createZipFromInput(text, currentFile, sess);
-        if (result.errorText) {
-          addMessage("assistant", `<p>${escapeHTML(result.errorText)}</p>`, result.errorText, true);
-          return;
-        }
-        const { url, zipName, innerName } = result;
-        const outHtml = `
-          <div class="media-card">
-            <p><code>${escapeHTML(zipName)}</code> (${escapeHTML(innerName)})</p>
-            <a class="download" href="${url}" download="${escapeHTML(zipName)}">Download ZIP</a>
-          </div>
-          <div class="tick-badge">✓ ZIP Ready</div>`;
-        addMessage("assistant", outHtml, `ZIP created: ${zipName}`, true);
-        return;
-      }
-
-      if (currentMode === "ai-photo-edit" || (currentFile && currentFile.type && currentFile.type.startsWith("image/") && isPhotoEditRequest(text))) {
-        if (!currentFile && !text) {
-          addMessage("assistant", "<p>Photo select karein ya edit prompt likhein.</p>", "Prompt required", true);
-          return;
-        }
-        const editInstruction = text || "Enhance photo cleanly, improve lighting and sharpness while keeping original face and details";
-        const editedImage = await requestPhotoEdit(currentFile, editInstruction);
-        const outHtml = `
-          <div class="media-card">
-            <img src="${editedImage}" alt="OpenAI edited photo" />
-            <a class="download" href="${editedImage}" download="ram-gpt-openai-photo.png">Download Edited Photo</a>
-          </div>
-          <div class="tick-badge">✓ OpenAI Photo Edit Complete</div>`;
-        addMessage("assistant", outHtml, "OpenAI photo edit: " + editInstruction, true);
-        return;
-      }
-
-      const targetEl = addMessage("assistant", `<p>...</p>`, "", false);
-      let fullText = "";
-
-      let res;
-      if (currentFile && currentFile.type && currentFile.type.startsWith("image/")) {
-        const screenshotPrompt = text
-          ? `${text}\n\nIs screenshot/photo mein jo bhi problem, error ya text dikh raha hai usko samajh kar direct fix batayein.`
-          : "Is screenshot/photo mein jo bhi problem, error ya text dikh raha hai usko samajh kar direct fix batayein.";
-        const fd = new FormData();
-        fd.append("prompt", screenshotPrompt);
-        fd.append("image", currentFile);
-        fd.append("messages", JSON.stringify(recentHistory));
-        res = await fetch("/api/chat", {
-          method: "POST",
-          signal: aborter.signal,
-          body: fd
-        });
-      } else {
-        res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: aborter.signal,
-          body: JSON.stringify({
-            prompt: text || (currentFile ? `Uploaded file: ${currentFile.name}` : ""),
-            messages: recentHistory,
-            provider: "openai"
-          })
-        });
-      }
-
-      if (!res.ok) {
-        const errMsg = await readErrorMessage(res, "Chat request failed");
-        throw new Error(errMsg);
-      }
-
-      if (!res.body) {
-        const fallbackRaw = await res.text().catch(() => "");
-        fullText = fallbackRaw.trim() || "Koi jawab nahi aaya.";
-        targetEl.innerHTML = renderMarkdown(fullText);
-      } else {
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let buf = "";
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
-          const parts = buf.split("\n\n");
-          buf = parts.pop() || "";
-
-          for (const chunk of parts) {
-            const lines = chunk.split("\n").filter(l => l.startsWith("data:"));
-            for (const line of lines) {
-              const rawData = line.slice(5).trim();
-              if (!rawData || rawData === "[DONE]") continue;
-              try {
-                const parsed = JSON.parse(rawData);
-                if (parsed.error) throw new Error(parsed.error);
-                if (parsed.content) {
-                  fullText += parsed.content;
-                  targetEl.innerHTML = renderMarkdown(fullText);
-                  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-                }
-              } catch (e) {
-                if (e.message && !e.message.includes("JSON")) throw e;
-              }
-            }
-          }
-        }
-
-        if (!fullText.trim()) {
-          fullText = "Koi jawab nahi aaya.";
-          targetEl.innerHTML = renderMarkdown(fullText);
-        }
-      }
-
-      const parentArticle = targetEl.closest(".msg");
-      if (parentArticle) parentArticle.dataset.raw = fullText;
-      saveMessageToActiveSession("assistant", renderMarkdown(fullText), fullText);
-    } catch (err) {
-      if (err.name !== "AbortError") {
-        const errHtml = `<p class="error">Error: ${escapeHTML(err.message || "Kuch galat hua")}</p>`;
-        addMessage("assistant", errHtml, "", true);
-      }
-    } finally {
-      switchMode("chat", false);
-      setBusy(false);
-      aborter = null;
-    }
-  }
-
-  function syncKeyboardViewport() {
-    if (!composerWrapEl) return;
-    const vv = window.visualViewport;
-    if (!vv) {
-      composerWrapEl.style.bottom = "0px";
-      return;
-    }
-    const kbHeight = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-    composerWrapEl.style.bottom = kbHeight + "px";
-  }
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", syncKeyboardViewport);
-    window.visualViewport.addEventListener("scroll", syncKeyboardViewport);
-  }
-  window.addEventListener("resize", syncKeyboardViewport);
-  promptEl.addEventListener("focus", () => {
-    syncKeyboardViewport();
-    setTimeout(syncKeyboardViewport, 120);
-  });
-  promptEl.addEventListener("blur", () => {
-    setTimeout(syncKeyboardViewport, 120);
-  });
-
-  $("#sendBtn").addEventListener("click", sendMessage);
-  $("#stopBtn").addEventListener("click", () => aborter?.abort());
-
-  promptEl.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
-    }
-  });
-
-  promptEl.addEventListener("input", () => {
-    promptEl.style.height = "auto";
-    promptEl.style.height = Math.min(promptEl.scrollHeight, 92) + "px";
-    syncActionButtons();
-    syncKeyboardViewport();
-  });
-
-  switchMode("chat", false);
-  restoreOrExpireActiveSession();
-  syncActionButtons();
-  syncKeyboardViewport();
-  checkHealth();
-  </script>
-</body>
-</html>
+  async function checkHealth()
