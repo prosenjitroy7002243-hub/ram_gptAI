@@ -4,8 +4,12 @@
   "private": true,
   "description": "RAM GPT web assistant",
   "main": "server.cjs",
-  "scripts": { "start": "node server.cjs" },
-  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
