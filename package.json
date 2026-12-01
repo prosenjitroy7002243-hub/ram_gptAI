@@ -1,19 +1,23 @@
 {
-  "name": "ram-gpt",
+  "name": "ram-gpt-chatgpt-like-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "RAM GPT web assistant",
+  "description": "RAM GPT backend starter with compatible chat, image, search, voice and file endpoints",
   "main": "server.cjs",
   "scripts": {
-    "start": "node server.cjs"
+    "start": "node server.cjs",
+    "dev": "node --watch server.cjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=18.17.0"
   },
   "dependencies": {
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
+    "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "multer": "^1.4.5-lts.1"
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.77.0",
+    "pdf-parse": "^1.1.1",
+    "mammoth": "^1.9.0"
   }
 }
