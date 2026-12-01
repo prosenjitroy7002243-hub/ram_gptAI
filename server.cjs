@@ -29,6 +29,23 @@ function writeSse(res, payload) {
   res.write(`data: ${JSON.stringify(payload)}\n\n`);
 }
 
+function extractDeltaText(parsed) {
+  if (!parsed || typeof parsed !== "object") return "";
+  if (parsed.error) {
+    throw new Error(typeof parsed.error === "string" ? parsed.error : (parsed.error.message || "Groq stream error"));
+  }
+  const choice = parsed.choices?.[0];
+  if (!choice) return "";
+  if (typeof choice.delta?.content === "string") return choice.delta.content;
+  if (Array.isArray(choice.delta?.content)) {
+    return choice.delta.content.map(part => (typeof part === "string" ? part : (part?.text || ""))).join("");
+  }
+  if (typeof choice.delta?.text === "string") return choice.delta.text;
+  if (typeof choice.text === "string") return choice.text;
+  if (typeof choice.message?.content === "string") return choice.message.content;
+  return "";
+}
+
 app.post("/api/chat", upload.single("image"), async (req, res) => {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
@@ -59,10 +76,10 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
     .map(m => ({ role: m.role, content: m.content.trim() }));
 
   let userContent = prompt || "Hello";
-  let modelName = "llama-3.3-70b-versatile";
+  let modelName = process.env.GROQ_CHAT_MODEL || "llama-3.3-70b-versatile";
 
   if (req.file && req.file.buffer) {
-    modelName = "meta-llama/llama-4-scout-17b-16e-instruct";
+    modelName = process.env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct";
     const mime = req.file.mimetype || "image/jpeg";
     const base64Url = `data:${mime};base64,${req.file.buffer.toString("base64")}`;
     userContent = [
@@ -110,6 +127,7 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
     const reader = groqRes.body.getReader();
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
+    let sentAnyText = false;
 
     while (true) {
       const { value, done } = await reader.read();
@@ -122,20 +140,33 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
         const line = rawLine.trim();
         if (!line.startsWith("data:")) continue;
         const dataStr = line.slice(5).trim();
+        if (!dataStr) continue;
         if (dataStr === "[DONE]") {
+          if (!sentAnyText) {
+            writeSse(res, { error: "Groq ne empty response bheja." });
+          }
           writeSse(res, { done: true });
           return res.end();
         }
         try {
           const parsed = JSON.parse(dataStr);
-          const delta = parsed.choices?.[0]?.delta?.content;
-          if (delta) {
-            writeSse(res, { content: delta });
+          const chunkText = extractDeltaText(parsed);
+          if (chunkText) {
+            sentAnyText = true;
+            writeSse(res, { content: chunkText });
           }
-        } catch (_) {}
+        } catch (parseErr) {
+          if (parseErr.message && !parseErr.message.includes("JSON")) {
+            writeSse(res, { error: parseErr.message });
+            return res.end();
+          }
+        }
       }
     }
 
+    if (!sentAnyText) {
+      writeSse(res, { error: "Stream khatam hua par koi text chunk nahi mila." });
+    }
     writeSse(res, { done: true });
     res.end();
   } catch (err) {
