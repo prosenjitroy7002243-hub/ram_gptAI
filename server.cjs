@@ -29,16 +29,16 @@ function writeSse(res, payload) {
   res.write(`data: ${JSON.stringify(payload)}\n\n`);
 }
 
-function extractTextFromPayload(parsed) {
-  if (!parsed || typeof parsed !== "object") return "";
-  if (parsed.error) {
-    throw new Error(typeof parsed.error === "string" ? parsed.error : (parsed.error.message || "Groq error"));
+function extractText(obj) {
+  if (!obj || typeof obj !== "object") return "";
+  if (obj.error) {
+    throw new Error(typeof obj.error === "string" ? obj.error : (obj.error.message || "Groq API error"));
   }
-  const choice = parsed.choices?.[0];
+  const choice = obj.choices?.[0];
   if (!choice) return "";
   if (typeof choice.delta?.content === "string") return choice.delta.content;
   if (Array.isArray(choice.delta?.content)) {
-    return choice.delta.content.map(part => (typeof part === "string" ? part : (part?.text || ""))).join("");
+    return choice.delta.content.map(p => (typeof p === "string" ? p : (p?.text || ""))).join("");
   }
   if (typeof choice.delta?.text === "string") return choice.delta.text;
   if (typeof choice.text === "string") return choice.text;
@@ -49,7 +49,7 @@ function extractTextFromPayload(parsed) {
 app.post("/api/chat", upload.single("image"), async (req, res) => {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: "GROQ_API_KEY missing on server." });
+    return res.status(500).json({ error: "GROQ_API_KEY is missing on server." });
   }
 
   let prompt = String(req.body?.prompt || "").trim();
@@ -66,8 +66,7 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
 
   const systemMsg = {
     role: "system",
-    content:
-      "You are RAM GPT, a helpful, direct, and clear AI assistant created by Ram Bhai. Reply in the same language and script style as the user."
+    content: "You are RAM GPT, a helpful, direct, and clear AI assistant created by Ram Bhai. Reply in the same language and script style as the user."
   };
 
   const formattedHistory = history
@@ -88,11 +87,7 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
     ];
   }
 
-  const messages = [
-    systemMsg,
-    ...formattedHistory,
-    { role: "user", content: userContent }
-  ];
+  const messages = [systemMsg, ...formattedHistory, { role: "user", content: userContent }];
 
   res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -118,65 +113,63 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
       })
     });
 
-    const rawBodyText = await groqRes.text().catch(() => "");
+    const rawText = await groqRes.text().catch(() => "");
 
     if (!groqRes.ok) {
-      let errMsg = rawBodyText || "Groq API error";
+      let msg = rawText || "Groq request failed";
       try {
-        const errJson = JSON.parse(rawBodyText);
-        errMsg = errJson.error?.message || errJson.error || errMsg;
+        const errJson = JSON.parse(rawText);
+        msg = errJson.error?.message || errJson.error || msg;
       } catch (_) {}
-      writeSse(res, { error: String(errMsg).slice(0, 300) });
+      writeSse(res, { error: String(msg).slice(0, 300) });
       writeSse(res, { done: true });
       return res.end();
     }
 
-    let sentAnyText = false;
-    const lines = rawBodyText.split(/\r?\n/);
+    let sentAny = false;
+    const lines = rawText.split(/\r?\n/);
 
     for (const rawLine of lines) {
       const trimmed = rawLine.trim();
       if (!trimmed.startsWith("data:")) continue;
-      const dataStr = trimmed.slice(5).trim();
-      if (!dataStr || dataStr === "[DONE]") continue;
-
+      const payloadStr = trimmed.slice(5).trim();
+      if (!payloadStr || payloadStr === "[DONE]") continue;
       try {
-        const parsed = JSON.parse(dataStr);
-        const textChunk = extractTextFromPayload(parsed);
-        if (textChunk) {
-          sentAnyText = true;
-          writeSse(res, { content: textChunk });
+        const parsed = JSON.parse(payloadStr);
+        const piece = extractText(parsed);
+        if (piece) {
+          sentAny = true;
+          writeSse(res, { content: piece });
         }
-      } catch (parseErr) {
-        if (parseErr.message && !parseErr.message.includes("JSON")) {
-          writeSse(res, { error: parseErr.message });
+      } catch (err) {
+        if (err.message && !err.message.includes("JSON")) {
+          writeSse(res, { error: err.message });
           writeSse(res, { done: true });
           return res.end();
         }
       }
     }
 
-    // Fallback if server returned non-SSE JSON
-    if (!sentAnyText && rawBodyText.trim()) {
+    if (!sentAny && rawText.trim()) {
       try {
-        const singleJson = JSON.parse(rawBodyText);
-        const fallbackText = extractTextFromPayload(singleJson);
-        if (fallbackText) {
-          sentAnyText = true;
-          writeSse(res, { content: fallbackText });
+        const singleObj = JSON.parse(rawText);
+        const fallbackPiece = extractText(singleObj);
+        if (fallbackPiece) {
+          sentAny = true;
+          writeSse(res, { content: fallbackPiece });
         }
       } catch (_) {}
     }
 
-    if (!sentAnyText) {
-      writeSse(res, { error: "Groq se koi text chunk nahi aaya." });
+    if (!sentAny) {
+      writeSse(res, { error: "Groq se koi text nahi mila." });
     }
 
     writeSse(res, { done: true });
     res.end();
   } catch (err) {
     if (err.name !== "AbortError") {
-      writeSse(res, { error: err.message || "Chat failed" });
+      writeSse(res, { error: err.message || "Stream error" });
     }
     res.end();
   }
