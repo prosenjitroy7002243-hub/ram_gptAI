@@ -95,7 +95,13 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
   res.flushHeaders?.();
 
   const controller = new AbortController();
-  req.on("close", () => controller.abort());
+
+  // Abort upstream only when the client disconnects from the response.
+  // req "close" also fires after the request body is received and can
+  // otherwise cancel a perfectly valid Groq request immediately.
+  res.on("close", () => {
+    if (!res.writableEnded) controller.abort();
+  });
 
   try {
     const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -113,56 +119,74 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
       })
     });
 
-    const rawText = await groqRes.text().catch(() => "");
-
     if (!groqRes.ok) {
-      let msg = rawText || "Groq request failed";
+      const rawText = await groqRes.text().catch(() => "");
+      let msg = rawText || `Groq request failed (${groqRes.status})`;
       try {
         const errJson = JSON.parse(rawText);
         msg = errJson.error?.message || errJson.error || msg;
       } catch (_) {}
-      writeSse(res, { error: String(msg).slice(0, 300) });
+      writeSse(res, { error: String(msg).slice(0, 500) });
       writeSse(res, { done: true });
       return res.end();
     }
 
-    let sentAny = false;
-    const lines = rawText.split(/\r?\n/);
+    if (!groqRes.body) {
+      writeSse(res, { error: "Groq response stream is unavailable." });
+      writeSse(res, { done: true });
+      return res.end();
+    }
 
-    for (const rawLine of lines) {
-      const trimmed = rawLine.trim();
-      if (!trimmed.startsWith("data:")) continue;
-      const payloadStr = trimmed.slice(5).trim();
-      if (!payloadStr || payloadStr === "[DONE]") continue;
+    const reader = groqRes.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    let sentAny = false;
+    let streamError = "";
+
+    const processSseLine = (line) => {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("data:")) return;
+      const payload = trimmed.slice(5).trim();
+      if (!payload || payload === "[DONE]") return;
+
       try {
-        const parsed = JSON.parse(payloadStr);
+        const parsed = JSON.parse(payload);
         const piece = extractText(parsed);
         if (piece) {
           sentAny = true;
           writeSse(res, { content: piece });
         }
       } catch (err) {
-        if (err.message && !err.message.includes("JSON")) {
-          writeSse(res, { error: err.message });
-          writeSse(res, { done: true });
-          return res.end();
+        // A provider error is an object with an error property. Ignore only
+        // malformed/incomplete event lines, not real API errors.
+        if (err && err.message && !/JSON|Unexpected end/i.test(err.message)) {
+          streamError = err.message;
         }
       }
-    }
+    };
 
-    if (!sentAny && rawText.trim()) {
-      try {
-        const singleObj = JSON.parse(rawText);
-        const fallbackPiece = extractText(singleObj);
-        if (fallbackPiece) {
-          sentAny = true;
-          writeSse(res, { content: fallbackPiece });
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          processSseLine(line);
+          if (streamError) throw new Error(streamError);
         }
-      } catch (_) {}
-    }
+      }
 
-    if (!sentAny) {
-      writeSse(res, { error: "Groq se koi text nahi mila." });
+      buffer += decoder.decode();
+      if (buffer.trim()) processSseLine(buffer);
+
+      if (!sentAny) {
+        writeSse(res, { error: streamError || "Groq se koi text nahi mila." });
+      }
+    } finally {
+      try { reader.releaseLock(); } catch (_) {}
     }
 
     writeSse(res, { done: true });
