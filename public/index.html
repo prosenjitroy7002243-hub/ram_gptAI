@@ -2,8 +2,8 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAM GPT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <title>RAM GPT AI</title>
   <style>
     :root {
       --bg: #080b13;
@@ -344,7 +344,7 @@
 
     main {
       flex: 1;
-      padding: 14px 0 120px;
+      padding: 14px 0 130px;
     }
     .welcome {
       text-align: center;
@@ -752,32 +752,44 @@
     @keyframes rgbGlow {
       0% {
         border-color: #ff2a5f;
-        box-shadow: 0 0 11px rgba(255, 42, 95, 0.8), inset 0 0 6px rgba(255, 42, 95, 0.35);
+        box-shadow: 0 0 13px rgba(255, 42, 95, 0.9), inset 0 0 7px rgba(255, 42, 95, 0.4);
       }
-      25% {
+      20% {
         border-color: #ffbe0b;
-        box-shadow: 0 0 12px rgba(255, 190, 11, 0.8), inset 0 0 6px rgba(255, 190, 11, 0.35);
+        box-shadow: 0 0 13px rgba(255, 190, 11, 0.9), inset 0 0 7px rgba(255, 190, 11, 0.4);
       }
-      50% {
+      40% {
         border-color: #00f5a0;
-        box-shadow: 0 0 12px rgba(0, 245, 160, 0.8), inset 0 0 6px rgba(0, 245, 160, 0.35);
+        box-shadow: 0 0 13px rgba(0, 245, 160, 0.9), inset 0 0 7px rgba(0, 245, 160, 0.4);
       }
-      75% {
+      60% {
         border-color: #00d9f5;
-        box-shadow: 0 0 12px rgba(0, 217, 245, 0.85), inset 0 0 6px rgba(0, 217, 245, 0.35);
+        box-shadow: 0 0 14px rgba(0, 217, 245, 0.92), inset 0 0 7px rgba(0, 217, 245, 0.4);
+      }
+      80% {
+        border-color: #b517ff;
+        box-shadow: 0 0 13px rgba(181, 23, 255, 0.9), inset 0 0 7px rgba(181, 23, 255, 0.4);
       }
       100% {
-        border-color: #b517ff;
-        box-shadow: 0 0 11px rgba(181, 23, 255, 0.8), inset 0 0 6px rgba(181, 23, 255, 0.35);
+        border-color: #ff2a5f;
+        box-shadow: 0 0 13px rgba(255, 42, 95, 0.9), inset 0 0 7px rgba(255, 42, 95, 0.4);
       }
+    }
+
+    @keyframes rgbTextCycle {
+      0% { color: #ff4d7d; filter: drop-shadow(0 0 5px rgba(255, 77, 125, 0.8)); }
+      25% { color: #ffd13b; filter: drop-shadow(0 0 5px rgba(255, 209, 59, 0.8)); }
+      50% { color: #2dffb0; filter: drop-shadow(0 0 5px rgba(45, 255, 176, 0.8)); }
+      75% { color: #38e8ff; filter: drop-shadow(0 0 5px rgba(56, 232, 255, 0.85)); }
+      100% { color: #d16bff; filter: drop-shadow(0 0 5px rgba(209, 107, 255, 0.8)); }
     }
 
     .plus-btn {
       width: 38px;
       height: 38px;
-      border: 2px solid #00d9f5;
+      border: 2px solid #ff2a5f;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #1d2942, #0d1322);
+      background: radial-gradient(circle at 30% 30%, #1f2b47, #0b101d);
       font-size: 22px;
       font-weight: 900;
       line-height: 1;
@@ -785,8 +797,9 @@
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      color: #38d9ee;
-      transition: transform 0.22s ease, border-color 0.22s ease;
+      color: #38e8ff;
+      animation: rgbGlow 2.4s linear infinite, rgbTextCycle 2.4s linear infinite;
+      transition: transform 0.22s ease;
     }
     .plus-btn:active { transform: scale(0.94); }
     .plus-btn.rotated { transform: rotate(45deg) scale(1.04); }
@@ -794,14 +807,15 @@
     .input-row textarea {
       flex: 1;
       resize: none;
-      min-height: 36px;
-      max-height: 92px;
+      min-height: 38px;
+      max-height: 96px;
       border: 0;
       outline: 0;
       background: transparent;
       color: var(--text);
       font: 15px/1.35 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      padding: 7px 4px;
+      padding: 8px 6px;
+      caret-color: #38e8ff;
     }
     .circle-action {
       width: 36px;
@@ -926,7 +940,7 @@
       <div class="top-left">
         <button id="openHistoryBtn" class="icon-top-btn" type="button" title="History">☰</button>
         <button id="modeCycleBtn" class="model-pill" type="button" title="Default Chat Mode">
-          <span class="gradient">RAM GPT</span>
+          <span class="gradient">RAM GPT AI</span>
           <span id="topModeLabel" style="font-size:12px;color:#93a2b9;font-weight:600;">• Chat</span>
         </button>
       </div>
@@ -950,7 +964,7 @@
     <div id="historyBackdrop" class="history-backdrop">
       <aside class="history-panel" onclick="event.stopPropagation()">
         <div class="drawer-head">
-          <h2 class="drawer-title">RAM GPT</h2>
+          <h2 class="drawer-title">RAM GPT AI</h2>
           <button id="closeHistoryBtn" class="drawer-close" type="button">✕</button>
         </div>
 
@@ -1000,11 +1014,12 @@
       </aside>
     </div>
 
-    <main>
+    <main id="mainScrollArea">
       <section id="welcome" class="welcome">
-        <h1><span class="gradient">RAM GPT</span></h1>
+        <h1><span class="gradient">RAM GPT AI</span></h1>
       </section>
       <div id="messages" class="messages"></div>
+      <div id="bottomAnchor" style="height:1px;"></div>
     </main>
 
     <div class="composer-wrap">
@@ -1012,8 +1027,8 @@
         <div id="liveDockTap" class="live-dock-left" title="Tap to listen or stop speaking">
           <div id="miniOrb" class="mini-orb listening"></div>
           <div class="live-dock-meta">
-            <div id="liveDockTitle" class="live-dock-title">Assistant • Sun raha hoon...</div>
-            <div id="liveDockSub" class="live-dock-sub live-dock-expanded">Bol kar ya text/file bhej kar baat karein</div>
+            <div id="liveDockTitle" class="live-dock-title">Assistant • Live</div>
+            <div id="liveDockSub" class="live-dock-sub live-dock-expanded">Main aapka kya madad kar sakta hoon?</div>
           </div>
         </div>
         <div class="live-dock-actions">
@@ -1028,7 +1043,12 @@
           <button id="cameraActionBtn" class="menu-item" type="button"><span class="menu-icon">📷</span><span>Camera</span></button>
           <button id="galleryActionBtn" class="menu-item" type="button"><span class="menu-icon">🖼️</span><span>Photos</span></button>
           <button id="fileUploadBtn" class="menu-item" type="button"><span class="menu-icon">📁</span><span>Files</span></button>
-          <button id="videoEditActionBtn" class="menu-item" type="button"><span class="menu-icon">🎬</span><span>Video Editing</span></button>
+          <button class="menu-item" data-mode="ai-photo-edit" type="button"><span class="menu-icon">✨</span><span>AI Photo Edit</span></button>
+          <button id="videoEditActionBtn" class="menu-item" data-mode="video-edit" type="button"><span class="menu-icon">🎬</span><span>Video Editing</span></button>
+          <button class="menu-item" data-mode="video-to-audio" type="button"><span class="menu-icon">🎵</span><span>Video to Audio</span></button>
+          <button class="menu-item" data-mode="photo-to-video" type="button"><span class="menu-icon">🎞️</span><span>Photo to Video</span></button>
+          <button class="menu-item" data-mode="pdf-edit" type="button"><span class="menu-icon">📄</span><span>PDF Editing</span></button>
+          <button class="menu-item" data-mode="zip-create" type="button"><span class="menu-icon">🗜️</span><span>Create ZIP</span></button>
         </div>
 
         <div id="attachment" class="attachment">
@@ -1042,7 +1062,7 @@
 
         <div class="input-row">
           <button id="plusBtn" class="plus-btn" type="button" title="Menu">+</button>
-          <textarea id="prompt" rows="1" placeholder="Ask RAM GPT..."></textarea>
+          <textarea id="prompt" rows="1" placeholder="Ask RAM GPT AI..."></textarea>
           <button id="micBtn" class="circle-action" type="button" title="Voice Input">🎙️</button>
           <button id="liveBtn" class="live-pill" type="button" title="Assistant Mode">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
@@ -1091,6 +1111,62 @@
   const $ = s => document.querySelector(s);
   const STORAGE_KEY = "ram_gpt_chat_history_v1";
   const MODE_ORDER = ["chat", "ai-photo-edit", "video-edit", "video-to-audio", "photo-to-video", "pdf-edit", "zip-create"];
+  const EMOTIONAL_SYSTEM_PROMPT = "Aap RAM GPT AI hain. Aapko Ram Bhai ne banaya hai, aur aapka har program, programming, developing aur software engineering ka architecture Ram Bhai ka banaya hua hai. User ki baat, tone, bhavna aur zaroorat ko gehrai se samajh kar warm, natural, insani aur seedha jawab dein. Faltu gyaan ya lamba lecture na dein; user ka kaam jaldi aur clear karke dein. Agar koi error ya screenshot aaye toh uska exact matlab, kaaran aur A-to-Z step-by-step fix dein.";
+
+  function buildCreatorReply(queryText) {
+    const q = String(queryText || "");
+    const hasBangla = /[\u0980-\u09FF]/.test(q) || /\b(ke\s+baniye|ke\s+toiri|tomake\s+ke|baniyeche|toiri\s+koreche|kemon|apni\s+ke)\b/i.test(q);
+    const hasHindi = /[\u0900-\u097F]/.test(q) || /\b(kisne|banaya|banaaya|tumko|tumhe|tujhe|aapko|kaun|kya\s+hai|bhai|batao|banao)\b/i.test(q);
+
+    if (hasBangla) {
+      return `⚡ **RAM GPT AI — CORE ARCHITECTURE & CREATOR** ⚡
+
+🔥 আমাকে তৈরি করেছেন **RAM BHAI**।
+আমার প্রতিটি প্রোগ্রাম, প্রোগ্রামিং লজিক, ডেভেলপিং স্ট্রাকচার এবং সফটওয়্যার ইঞ্জিনিয়ারিং সিস্টেম **RAM BHAI**-এর হাতে গড়া।
+
+🧠 **Technical Identity**
+* **System Name:** RAM GPT AI
+* **Lead Architect & Software Engineer:** Ram Bhai
+* **Core Stack:** Multi-model AI routing, real-time voice & media pipeline, smart error diagnostics, এবং clean modular engineering.
+
+💡 **কীভাবে কাজ করি:**
+আপনি বাংলা, হিন্দি বা ইংরেজি—যে ভাষাতেই প্রশ্ন করুন না কেন, আমি আপনার কথা ও অনুভূতি বুঝে দ্রুত, নির্ভুল এবং প্র্যাকটিক্যাল সমাধান দিতে প্রস্তুত।
+
+📲 **Direct Contact:** \`@Indian_Hacker_rAM\``;
+    }
+
+    if (hasHindi) {
+      return `⚡ **RAM GPT AI — ARCHITECTURE & CREATOR** ⚡
+
+🔥 Mujhe **RAM BHAI** ne banaya hai.
+Mera har ek program, programming logic, developing system aur software engineering ka structure **RAM BHAI** ka banaya hua hai.
+
+🛠️ **Technical Core**
+* **AI Engine Name:** RAM GPT AI
+* **Creator & Software Engineer:** Ram Bhai
+* **Engineering Highlights:** Smart multi-language intelligence, live voice & multimodal workflows, instant error/screenshot A-to-Z debugging, aur fast execution.
+
+🚀 **Har Language Ke Liye Ready:**
+Aap Hindi, Bangla ya English—kisi bhi bhasha mein sawal karein, main aapki baat aur bhavna ko samajh kar seedha, shandaar aur kaam ka solution dene ke liye hamesha taiyar hoon.
+
+📲 **Creator Handle:** \`@Indian_Hacker_rAM\``;
+    }
+
+    return `⚡ **RAM GPT AI — SYSTEM ARCHITECTURE & CREATOR** ⚡
+
+🔥 I was built by **RAM BHAI**.
+Every program, programming module, developing workflow, and software engineering layer behind me is crafted by **RAM BHAI**.
+
+💻 **Technical Profile**
+* **Assistant Name:** RAM GPT AI
+* **Creator & Software Engineer:** Ram Bhai
+* **Capabilities:** Multi-language reasoning (Hindi, Bangla, English & more), live voice interaction, media/file utilities, and A-to-Z error & screenshot resolution.
+
+🎯 **Ready Across Languages:**
+Ask in English, Hindi, or Bangla—I adapt to your language, understand the context and intent behind your message, and deliver sharp, practical results.
+
+📲 **Creator Handle:** \`@Indian_Hacker_rAM\``;
+  }
 
   const SPEAKER_SVG = `
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -1102,6 +1178,8 @@
 
   const messagesEl = $("#messages");
   const promptEl = $("#prompt");
+  const mainScrollArea = $("#mainScrollArea");
+  const bottomAnchor = $("#bottomAnchor");
   const healthDot = $("#healthDot");
   const plusBtn = $("#plusBtn");
   const plusMenu = $("#plusMenu");
@@ -1133,8 +1211,8 @@
   let isRecognizing = false;
   let cachedVoices = [];
 
-  let ttsWords = [];
-  let ttsWordIndex = 0;
+  let ttsChunks = [];
+  let ttsChunkIndex = 0;
   let ttsCurrentUtterance = null;
   let ttsCurrentText = "";
   let ttsPaused = false;
@@ -1143,9 +1221,7 @@
   let ttsPlaybackToken = 0;
   let ttsWatchdog = null;
   let ttsSpeakDelayTimer = null;
-  let ttsStartedAt = 0;
-  let ttsBaseWordAtStart = 0;
-  let ttsBoundarySeen = false;
+  let ttsOnCompleteFn = null;
 
   const liveDock = $("#liveDock");
   const miniOrb = $("#miniOrb");
@@ -1161,6 +1237,14 @@
   const ACTIVE_TOUCH_KEY = "ram_gpt_active_touch_v1";
   const SESSION_TTL_MS = 10 * 60 * 1000;
   let inactivityTimer = null;
+
+  function scrollToLatest(smooth = true) {
+    try {
+      bottomAnchor?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "end" });
+    } catch (_) {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+    }
+  }
 
   function persistActiveSessionTouch() {
     try {
@@ -1287,7 +1371,7 @@
     for (const m of sess.messages) {
       appendMessageDom(m.role, m.html, typeof m.raw === "string" ? m.raw : "");
     }
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    scrollToLatest(false);
   }
 
   function getDayBucket(ts) {
@@ -1485,8 +1569,8 @@
   }
 
   $("#modeCycleBtn").addEventListener("click", () => { switchMode("chat", true); });
-  $("#chatTabBtn").addEventListener("click", () => { $("#chatTabBtn").classList.add("active"); $("#workTabBtn").classList.remove("active"); switchMode("chat", true); promptEl.placeholder = "Ask RAM GPT..."; });
-  $("#workTabBtn").addEventListener("click", () => { $("#workTabBtn").classList.add("active"); $("#chatTabBtn").classList.remove("active"); switchMode("chat", true); promptEl.placeholder = "Describe the work you want RAM GPT to help with..."; });
+  $("#chatTabBtn").addEventListener("click", () => { $("#chatTabBtn").classList.add("active"); $("#workTabBtn").classList.remove("active"); switchMode("chat", true); promptEl.placeholder = "Ask RAM GPT AI..."; });
+  $("#workTabBtn").addEventListener("click", () => { $("#workTabBtn").classList.add("active"); $("#chatTabBtn").classList.remove("active"); switchMode("chat", true); promptEl.placeholder = "Describe the work you want RAM GPT AI to help with..."; });
 
   function triggerGalleryPicker() { closeMenu(); galleryInput.click(); }
   function triggerFileUpload() { closeMenu(); anyFileInput.click(); }
@@ -1566,7 +1650,16 @@
   $("#galleryActionBtn").addEventListener("click", triggerGalleryPicker);
   $("#fileUploadBtn").addEventListener("click", triggerFileUpload);
   document.querySelectorAll(".menu-item[data-mode]").forEach(btn => {
-    btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+    if (btn.id === "videoEditActionBtn") return;
+    btn.addEventListener("click", () => {
+      const targetMode = btn.dataset.mode;
+      switchMode(targetMode, true);
+      if (targetMode === "ai-photo-edit" || targetMode === "photo-to-video") {
+        if (!selectedFile) galleryInput.click();
+      } else if (targetMode === "video-to-audio" || targetMode === "pdf-edit") {
+        if (!selectedFile) anyFileInput.click();
+      }
+    });
   });
 
   $("#camSwitchBtn").addEventListener("click", flipCamera);
@@ -1639,8 +1732,9 @@
       if (transcript) {
         promptEl.value = (promptEl.value + " " + transcript).trim();
         promptEl.style.height = "auto";
-        promptEl.style.height = Math.min(promptEl.scrollHeight, 92) + "px";
+        promptEl.style.height = Math.min(promptEl.scrollHeight, 96) + "px";
         syncActionButtons();
+        syncKeyboardViewport();
       }
     };
     recognition.onend = () => {
@@ -1668,11 +1762,19 @@
     };
   }
 
+  const VOICE_STORAGE_KEY = "ram_gpt_voice_uri_v1";
+  let selectedVoiceURI = localStorage.getItem(VOICE_STORAGE_KEY) || "";
+
   function pickVoiceForLang(langCode) {
     const voices = loadSpeechVoices();
     if (!voices.length) return null;
 
-    const sweetClearKeywords = ["google", "india", "hindi", "aditi", "neerja", "lekha", "kavya", "simran", "ravi", "rishi"];
+    if (selectedVoiceURI) {
+      const exact = voices.find(v => v.voiceURI === selectedVoiceURI);
+      if (exact) return exact;
+    }
+
+    const sweetClearKeywords = ["google", "india", "hindi", "bangla", "bengali", "aditi", "neerja", "lekha", "kavya", "simran", "ravi", "rishi"];
     const harshOrNasalKeywords = ["espeak", "compact", "robot"];
     const lowerLang = String(langCode || "hi-IN").toLowerCase();
     const basePrefix = lowerLang.split("-")[0];
@@ -1720,22 +1822,42 @@
       ? (rawText || textFromDom || "")
       : (textFromDom || rawText || "");
     const result = stripEmojisAndSymbols(preferred);
-    return result.trim() || "Hello.";
+    return result.trim() || "Haan, boliye.";
   }
 
   function detectSpeechLang(text) {
+    if (/[\u0980-\u09FF]/.test(text) || /\b(ami|tumi|apni|bhalo|kemon|ache|korbo|bolun|dhonnobad|baniyeche)\b/i.test(text)) return "bn-IN";
     if (/[\u0900-\u097F]/.test(text)) return "hi-IN";
-    if (/[\u0980-\u09FF]/.test(text) || /\b(ami|tumi|apni|bhalo|kemon|ache|korbo|bolun|dhonnobad)\b/i.test(text)) return "bn-IN";
-    if (/\b(kya|hai|hain|main|tum|mera|meri|kar|karo|karna|nahi|haan|bhai|achha|theek|samajh|batao|dekho|sunao|namaste|kaise|hoon|aap)\b/i.test(text)) return "hi-IN";
+    if (/\b(kya|hai|hain|main|tum|mera|meri|kar|karo|karna|nahi|haan|bhai|achha|theek|samajh|batao|dekho|sunao|namaste|kaise|hoon|aap|madad)\b/i.test(text)) return "hi-IN";
     if (/[\u0600-\u06FF]/.test(text)) return "ur-PK";
     if (/[\u4E00-\u9FFF]/.test(text)) return "zh-CN";
     if (/[\u3040-\u30FF]/.test(text)) return "ja-JP";
     return "en-IN";
   }
 
-  function tokenizeSpeechWords(cleanText) {
-    const words = String(cleanText || "").trim().split(/\s+/).filter(Boolean);
-    return words.length ? words : ["Hello."];
+  function buildSpeechChunks(cleanText) {
+    const normalized = String(cleanText || "").trim();
+    if (!normalized) return ["Haan, boliye."];
+    const parts = normalized.split(/(?<=[.!?।,;\n])\s+/).filter(Boolean);
+    const chunks = [];
+    for (const part of parts) {
+      if (part.length <= 180) {
+        chunks.push(part);
+      } else {
+        const words = part.split(/\s+/);
+        let buf = "";
+        for (const w of words) {
+          if ((buf + " " + w).trim().length > 170) {
+            if (buf.trim()) chunks.push(buf.trim());
+            buf = w;
+          } else {
+            buf = (buf + " " + w).trim();
+          }
+        }
+        if (buf.trim()) chunks.push(buf.trim());
+      }
+    }
+    return chunks.length ? chunks : [normalized];
   }
 
   function clearSpeechTimers() {
@@ -1761,15 +1883,6 @@
     });
   }
 
-  function updateEstimatedWordIndexOnPause() {
-    if (ttsBoundarySeen || !ttsWords.length || ttsWords.length <= 2) return;
-    if (ttsStartedAt > 0) {
-      const elapsedMs = Math.max(0, Date.now() - ttsStartedAt);
-      const estimatedPassed = Math.floor(elapsedMs / 500);
-      ttsWordIndex = Math.min(ttsWords.length - 1, Math.max(ttsWordIndex, ttsBaseWordAtStart + estimatedPassed));
-    }
-  }
-
   function stopSpeechPlayback(resetPosition = false) {
     ttsPlaybackToken++;
     clearSpeechTimers();
@@ -1777,15 +1890,13 @@
     ttsCurrentUtterance = null;
     ttsPlaying = false;
     ttsPaused = false;
-    ttsStartedAt = 0;
 
     if (resetPosition) {
-      ttsWords = [];
-      ttsWordIndex = 0;
-      ttsBaseWordAtStart = 0;
-      ttsBoundarySeen = false;
+      ttsChunks = [];
+      ttsChunkIndex = 0;
       ttsCurrentText = "";
       ttsCurrentButton = null;
+      ttsOnCompleteFn = null;
     }
 
     resetVisualSpeakState();
@@ -1794,168 +1905,145 @@
 
   function pauseSpeechPlayback(showPopup = true) {
     if (!("speechSynthesis" in window)) return false;
-    if (ttsPlaying) updateEstimatedWordIndexOnPause();
     ttsPlaybackToken++;
     clearSpeechTimers();
     try { window.speechSynthesis.cancel(); } catch (_) {}
     ttsCurrentUtterance = null;
     ttsPlaying = false;
     ttsPaused = true;
-    ttsStartedAt = 0;
     resetVisualSpeakState();
     setVoicePopupState(showPopup, true);
     return true;
   }
 
   function resumeSpeechPlayback() {
-    if (!("speechSynthesis" in window) || !ttsWords.length) return false;
-    startPlaybackFromWord(ttsWordIndex, ttsCurrentButton);
+    if (!("speechSynthesis" in window) || !ttsChunks.length) return false;
+    startPlaybackFromChunk(ttsChunkIndex, ttsCurrentButton, ttsOnCompleteFn);
     return true;
   }
 
-  function startPlaybackFromWord(startIdx, btnEl, onCompleteCallback = null) {
-    if (!("speechSynthesis" in window) || !ttsWords.length) {
+  function startPlaybackFromChunk(startIdx, btnEl, onCompleteCallback = null) {
+    if (!("speechSynthesis" in window) || !ttsChunks.length) {
       if (onCompleteCallback) onCompleteCallback();
       return;
     }
 
     clearSpeechTimers();
     const token = ++ttsPlaybackToken;
-
-    const safeStart = Math.max(0, Math.min(Number(startIdx) || 0, ttsWords.length - 1));
-    ttsWordIndex = safeStart;
-    ttsBaseWordAtStart = safeStart;
-    ttsBoundarySeen = false;
+    const safeIdx = Math.max(0, Math.min(Number(startIdx) || 0, ttsChunks.length - 1));
+    ttsChunkIndex = safeIdx;
     ttsCurrentButton = btnEl || ttsCurrentButton;
+    if (onCompleteCallback) ttsOnCompleteFn = onCompleteCallback;
 
-    const remainingWords = ttsWords.slice(safeStart);
-    let phrase = remainingWords.join(" ").trim() || ttsWords[ttsWords.length - 1] || "Hello.";
-    if (phrase.length <= 16 && !/[.!?।]$/.test(phrase)) phrase = `${phrase}.`;
+    let phrase = String(ttsChunks[safeIdx] || "").trim() || "Haan, boliye.";
+    if (phrase.length <= 14 && !/[.!?।]$/.test(phrase)) {
+      phrase = `${phrase}.`;
+    }
 
     try { window.speechSynthesis.cancel(); } catch (_) {}
 
     ttsPlaying = true;
     ttsPaused = false;
-    ttsStartedAt = Date.now();
     resetVisualSpeakState();
     setVoicePopupState(true, false);
-
     if (ttsCurrentButton) ttsCurrentButton.classList.add("speaking");
 
     const lang = detectSpeechLang(phrase);
-    const voice = loadSpeechVoices().find(v => v.voiceURI === selectedVoiceURI) || pickVoiceForLang(lang);
+    const voice = pickVoiceForLang(lang);
     const utter = new SpeechSynthesisUtterance(phrase);
     ttsCurrentUtterance = utter;
     utter.lang = lang;
     if (voice) utter.voice = voice;
-    utter.rate = phrase.length <= 16 ? 0.94 : 1.02;
+    utter.rate = assistantModeActive ? 1.08 : 1.02;
     utter.pitch = 1.05;
     utter.volume = 1.0;
 
-    let finished = false;
-    let speechStarted = false;
-
-    function finishAll() {
-      if (finished || token !== ttsPlaybackToken) return;
-      finished = true;
+    let handledNext = false;
+    function advanceOrFinish() {
+      if (handledNext || token !== ttsPlaybackToken) return;
+      handledNext = true;
       clearSpeechTimers();
       ttsCurrentUtterance = null;
+
+      if (ttsChunkIndex + 1 < ttsChunks.length && token === ttsPlaybackToken) {
+        ttsChunkIndex++;
+        ttsSpeakDelayTimer = setTimeout(() => {
+          if (token === ttsPlaybackToken) {
+            startPlaybackFromChunk(ttsChunkIndex, ttsCurrentButton, ttsOnCompleteFn);
+          }
+        }, 35);
+        return;
+      }
+
+      const cb = ttsOnCompleteFn;
       ttsPlaying = false;
       ttsPaused = false;
-      ttsStartedAt = 0;
-      ttsWordIndex = 0;
-      ttsBaseWordAtStart = 0;
-      ttsBoundarySeen = false;
+      ttsChunkIndex = 0;
+      ttsOnCompleteFn = null;
       resetVisualSpeakState();
       setVoicePopupState(false, false);
-      if (onCompleteCallback) onCompleteCallback();
+      if (cb) cb();
     }
 
-    utter.onstart = function() {
-      if (token !== ttsPlaybackToken) return;
-      speechStarted = true;
-      ttsStartedAt = Date.now();
+    utter.onend = () => {
+      if (token === ttsPlaybackToken) advanceOrFinish();
     };
 
-    utter.onboundary = function(event) {
-      if (token !== ttsPlaybackToken) return;
-      if (typeof event.charIndex === "number") {
-        ttsBoundarySeen = true;
-        const spokenSub = phrase.slice(0, event.charIndex + 1);
-        const wordsPassedInPhrase = spokenSub.trim() ? spokenSub.trim().split(/\s+/).length - 1 : 0;
-        const nextWord = safeStart + Math.max(0, wordsPassedInPhrase);
-        ttsWordIndex = Math.min(ttsWords.length - 1, Math.max(ttsWordIndex, nextWord));
-      }
-    };
-
-    utter.onend = function() {
-      if (token !== ttsPlaybackToken) return;
-      finishAll();
-    };
-
-    utter.onerror = function(event) {
+    utter.onerror = event => {
       if (token !== ttsPlaybackToken) return;
       if (event && (event.error === "canceled" || event.error === "interrupted")) {
         clearSpeechTimers();
         return;
       }
-      finishAll();
+      advanceOrFinish();
     };
 
-    const maxDurationMs = Math.max(7500, remainingWords.length * 850 + 2500);
+    const estimatedMs = Math.max(4500, phrase.length * 95 + 2200);
     ttsWatchdog = setTimeout(() => {
-      if (token !== ttsPlaybackToken || finished) return;
-      if (speechStarted && !window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-        finishAll();
-      }
-    }, maxDurationMs);
+      if (token === ttsPlaybackToken) advanceOrFinish();
+    }, estimatedMs);
 
     ttsSpeakDelayTimer = setTimeout(() => {
-      if (token !== ttsPlaybackToken || finished) return;
+      if (token !== ttsPlaybackToken) return;
       try {
         window.speechSynthesis.resume();
         window.speechSynthesis.speak(utter);
       } catch (_) {
-        finishAll();
+        advanceOrFinish();
       }
-    }, 45);
+    }, 25);
   }
-
-  const VOICE_STORAGE_KEY = "ram_gpt_voice_uri_v1";
-  let selectedVoiceURI = localStorage.getItem(VOICE_STORAGE_KEY) || "";
 
   function speakMessageText(text, btnEl, onCompleteCallback = null) {
     if (!("speechSynthesis" in window)) {
       if (onCompleteCallback) onCompleteCallback();
       return;
     }
-    const clean = stripEmojisAndSymbols(text || "").trim() || "Hello.";
+    const clean = stripEmojisAndSymbols(text || "").trim() || "Haan, boliye.";
 
     if (!onCompleteCallback && ttsPlaying && ttsCurrentText === clean && (!btnEl || btnEl === ttsCurrentButton)) {
       pauseSpeechPlayback(true);
       return;
     }
 
-    if (!onCompleteCallback && ttsCurrentText === clean && ttsWords.length > 0 && ttsWordIndex < ttsWords.length) {
-      ttsCurrentButton = btnEl || ttsCurrentButton;
-      startPlaybackFromWord(ttsWordIndex, btnEl);
+    if (!onCompleteCallback && ttsCurrentText === clean && ttsChunks.length > 0 && ttsChunkIndex < ttsChunks.length) {
+      startPlaybackFromChunk(ttsChunkIndex, btnEl, null);
       return;
     }
 
     stopSpeechPlayback(true);
     ttsCurrentText = clean;
-    ttsWords = tokenizeSpeechWords(clean);
-    ttsWordIndex = 0;
-    ttsBaseWordAtStart = 0;
-    ttsBoundarySeen = false;
+    ttsChunks = buildSpeechChunks(clean);
+    ttsChunkIndex = 0;
     ttsCurrentButton = btnEl || null;
-    startPlaybackFromWord(0, btnEl, onCompleteCallback);
+    ttsOnCompleteFn = onCompleteCallback || null;
+    startPlaybackFromChunk(0, btnEl, onCompleteCallback);
   }
 
   voicePopupToggleBtn.addEventListener("click", () => {
     if (!("speechSynthesis" in window)) return;
     if (ttsPlaying) pauseSpeechPlayback(true);
-    else if (ttsWords.length > 0) resumeSpeechPlayback();
+    else if (ttsChunks.length > 0) resumeSpeechPlayback();
   });
 
   voicePopupCloseBtn.addEventListener("click", () => { stopSpeechPlayback(true); });
@@ -1995,8 +2083,8 @@
     const v = loadSpeechVoices().find(x => x.voiceURI === voiceSelectEl.value);
     if (!v || !("speechSynthesis" in window)) return;
     stopSpeechPlayback(true);
-    const u = new SpeechSynthesisUtterance(v.lang.toLowerCase().startsWith("hi") ? "Namaste, main RAM GPT hoon." : "Hello, I am RAM GPT.");
-    u.voice = v; u.lang = v.lang; u.rate = 0.95;
+    const u = new SpeechSynthesisUtterance(v.lang.toLowerCase().startsWith("hi") ? "Namaste, main RAM GPT AI hoon, main aapka kya madad kar sakta hoon?" : "Hello, I am RAM GPT AI. How can I help you?");
+    u.voice = v; u.lang = v.lang; u.rate = 1.02;
     window.speechSynthesis.speak(u);
   });
   $("#voiceSaveBtn").addEventListener("click", () => {
@@ -2028,7 +2116,7 @@
 
     stopLiveRecognition();
     lastHeardText = "";
-    setDockState("listening", "Assistant • Sun raha hoon...", "Boliye ya niche message/file bhejein");
+    setDockState("listening", "Assistant • Sun raha hoon...", "Boliye, main sun raha hoon...");
 
     const rec = new SpeechRec();
     liveRecognition = rec;
@@ -2055,15 +2143,16 @@
       if (said) {
         promptEl.value = said;
         promptEl.style.height = "auto";
-        promptEl.style.height = Math.min(promptEl.scrollHeight, 92) + "px";
+        promptEl.style.height = Math.min(promptEl.scrollHeight, 96) + "px";
         syncActionButtons();
+        syncKeyboardViewport();
         sendMessage(true);
       } else {
         setTimeout(() => {
           if (assistantModeActive && !assistantHidden && !busy && !ttsPlaying) {
             startLiveListening();
           }
-        }, 250);
+        }, 180);
       }
     };
 
@@ -2074,7 +2163,7 @@
         if (assistantModeActive && !assistantHidden && !busy && !ttsPlaying) {
           startLiveListening();
         }
-      }, 600);
+      }, 450);
     };
 
     try {
@@ -2089,14 +2178,21 @@
       $("#liveBtn").classList.add("active-mode");
       liveDock.classList.remove("minimized");
       liveDock.classList.add("open");
-      setDockState("listening", "Assistant • Sun raha hoon...", "Boliye ya niche message/file bhejein");
-      startLiveListening();
+      syncKeyboardViewport();
+      const welcomeSay = "Namaste, main RAM GPT AI hoon, main aapka kya madad kar sakta hoon?";
+      setDockState("speaking", "Assistant • Bol raha hoon...", welcomeSay);
+      speakMessageText(welcomeSay, null, () => {
+        if (assistantModeActive && !assistantHidden && !busy) {
+          startLiveListening();
+        }
+      });
       return;
     }
 
     if (assistantHidden) {
       assistantHidden = false;
       liveDock.classList.add("open");
+      syncKeyboardViewport();
       startLiveListening();
       return;
     }
@@ -2117,17 +2213,20 @@
     stopSpeechPlayback(true);
     $("#liveBtn").classList.remove("active-mode");
     liveDock.classList.remove("open", "minimized");
+    syncKeyboardViewport();
   }
 
   $("#liveBtn").addEventListener("click", openOrToggleAssistantMode);
   $("#dockStopBtn").addEventListener("click", closeAssistantMode);
   $("#dockMinimizeBtn").addEventListener("click", () => {
     liveDock.classList.toggle("minimized");
+    syncKeyboardViewport();
   });
   $("#dockHideBtn").addEventListener("click", () => {
     assistantHidden = true;
     stopLiveRecognition();
     liveDock.classList.remove("open");
+    syncKeyboardViewport();
   });
   $("#liveDockTap").addEventListener("click", () => {
     if (ttsPlaying) {
@@ -2193,7 +2292,7 @@
     `;
     messagesEl.appendChild(row);
     row.dataset.raw = typeof raw === "string" ? raw : String(raw || "");
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    scrollToLatest(true);
     return row.querySelector(".content");
   }
 
@@ -2558,33 +2657,18 @@ startxref
       setDockState("thinking", "Assistant • Jawab tayar ho raha hai...", text || (hasFile ? selectedFile.name : ""));
     }
 
-    const creatorRegex = /(?:who\s+(?:made|created|built|developed)\s+you|who\s+is\s+your\s+(?:creator|developer|owner|maker)|who\s+are\s+you\s+made\s+by|your\s+creator|your\s+developer|your\s+maker|creator\s+name|owner\s+kaun\s+hai|kisne\s+(?:bhi\s+)?(?:banaya|banaaya)|tumko\s+kisne\s+banaya|tumhe\s+kisne\s+banaya|tujhe\s+kisne\s+banaya|aapko\s+kisne\s+banaya|banane\s+wala\s+kaun\s+hai|tumhara\s+creator\s+kaun\s+hai|তোমাকে\s+কে\s+বানিয়েছে|তোমাকে\s+কে\s+তৈরি\s+করেছে|تمہیں\s+کس\s+نے\s+بنایا|من\s+صنعك|من\s+خلقك|кто\s+тебя\s+создал|quien\s+te\s+creo|qui\s+t'a\s+créé|chi\s+ti\s+ha\s+creato|wer\s+hat\s+dich\s+erschaffen|谁创造了你|誰創造了你|あなたを作ったのは誰|누가\s+너를\s+만들었|तुम्हें\s+किसने\s+बनाया|तुम्हारा\s+निर्माता\s+कौन\s+है)/i;
+    const creatorRegex = /(?:who\s+(?:made|created|built|developed)\s+you|who\s+is\s+your\s+(?:creator|developer|owner|maker)|who\s+are\s+you\s+made\s+by|your\s+creator|your\s+developer|your\s+maker|creator\s+name|owner\s+kaun\s+hai|kisne\s+(?:bhi\s+)?(?:banaya|banaaya)|tumko\s+kisne\s+banaya|tumhe\s+kisne\s+banaya|tujhe\s+kisne\s+banaya|aapko\s+kisne\s+banaya|banane\s+wala\s+kaun\s+hai|tumhara\s+creator\s+kaun\s+hai|তোমাকে\s+কে\s+বানিয়েছে|তোমাকে\s+কে\s+তৈরি\s+করেছে|কে\s+বানিয়েছে|কে\s+তৈরি\s+করেছে|تمہیں\s+کس\s+نے\s+بنایا|من\s+صنعك|من\s+خلقك|кто\s+тебя\s+создал|quien\s+te\s+creo|qui\s+t'a\s+créé|chi\s+ti\s+ha\s+creato|wer\s+hat\s+dich\s+erschaffen|谁创造了你|誰創造了你|あなたを作ったのは誰|누가\s+너를\s+만들었|तुम्हें\s+किसने\s+बनाया|तुम्हारा\s+निर्माता\s+कौन\s+है)/i;
 
     if (!hasFile && creatorRegex.test(text)) {
-      const replyText = `
-🌟 **RAM GPT – MY CREATOR** 🌟
-
-❤️ My creator is **RAM BHAI**.
-
-👑 Ram Bhai is the creator and developer of RAM GPT.
-
-💻 He designed the concept, identity, interface and custom system of RAM GPT.
-
-🚀 **MY IDENTITY**
-I am RAM GPT, an AI assistant developed by Ram Bhai.
-
-📲 **CONTACT MY CREATOR**
-Telegram DM: @Indian_Hacker_rAM
-
-💎 Proud to be RAM GPT!
-`;
+      const replyText = buildCreatorReply(text);
       promptEl.value = "";
       promptEl.style.height = "auto";
       syncActionButtons();
+      syncKeyboardViewport();
       addMessage("user", `<p>${escapeHTML(text)}</p>`, text, true);
       addMessage("assistant", renderMarkdown(replyText), replyText, true);
       if (assistantModeActive) {
-        setDockState("speaking", "Assistant • Bol raha hai...", "RAM GPT creator info");
+        setDockState("speaking", "Assistant • Bol raha hoon...", "RAM GPT AI creator info");
         speakMessageText(cleanTextForSpeech(replyText, null), null, () => {
           if (assistantModeActive && !assistantHidden) startLiveListening();
         });
@@ -2605,6 +2689,7 @@ Telegram DM: @Indian_Hacker_rAM
     promptEl.value = "";
     promptEl.style.height = "auto";
     clearAttachment();
+    syncKeyboardViewport();
 
     const rawUserRecord = text || currentFile?.name || "File";
     const userHtml = `
@@ -2625,11 +2710,18 @@ Telegram DM: @Indian_Hacker_rAM
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: aborter.signal,
-          body: JSON.stringify({ prompt: text, fileName: currentFile?.name || "" })
+          body: JSON.stringify({ prompt: text, fileName: currentFile?.name || "", systemPrompt: EMOTIONAL_SYSTEM_PROMPT })
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Video editing service is not configured on the server yet.");
-        addMessage("assistant", `<p>${escapeHTML(result.message || "Video request completed.")}</p>`, result.message || "Video request completed", true);
+        const msgText = result.message || "Video request completed.";
+        addMessage("assistant", `<p>${escapeHTML(msgText)}</p>`, msgText, true);
+        if (assistantModeActive && !assistantHidden) {
+          setDockState("speaking", "Assistant • Bol raha hoon...", msgText.slice(0, 90));
+          speakMessageText(cleanTextForSpeech(msgText, null), null, () => {
+            if (assistantModeActive && !assistantHidden && !busy) startLiveListening();
+          });
+        }
         return;
       }
 
@@ -2638,7 +2730,7 @@ Telegram DM: @Indian_Hacker_rAM
         const outHtml = `
           <div class="media-card">
             <audio controls src="${audioUrl}"></audio>
-            <a class="download" href="${audioUrl}" download="ram-gpt-audio.wav">Download Audio</a>
+            <a class="download" href="${audioUrl}" download="ram-gpt-ai-audio.wav">Download Audio</a>
           </div>
           <div class="tick-badge">✓ Done</div>`;
         addMessage("assistant", outHtml, text || "Video to audio", true);
@@ -2650,7 +2742,7 @@ Telegram DM: @Indian_Hacker_rAM
         const outHtml = `
           <div class="media-card">
             <img src="${frame}" alt="Photo to video frame" />
-            <a class="download" href="${frame}" download="ram-gpt-photo-to-video.png">Download Frame</a>
+            <a class="download" href="${frame}" download="ram-gpt-ai-photo-to-video.png">Download Frame</a>
           </div>
           <div class="tick-badge">✓ Done</div>`;
         addMessage("assistant", outHtml, text || "Photo to video", true);
@@ -2661,8 +2753,8 @@ Telegram DM: @Indian_Hacker_rAM
         const pdfUrl = buildEditablePdfBlob(text || "Edited PDF", text || "Updated PDF document.", currentFile?.name);
         const outHtml = `
           <div class="media-card">
-            <p><code>ram-gpt-edited.pdf</code></p>
-            <a class="download" href="${pdfUrl}" download="ram-gpt-edited.pdf">Download PDF</a>
+            <p><code>ram-gpt-ai-edited.pdf</code></p>
+            <a class="download" href="${pdfUrl}" download="ram-gpt-ai-edited.pdf">Download PDF</a>
           </div>
           <div class="tick-badge">✓ Done</div>`;
         addMessage("assistant", outHtml, text || "PDF file editing", true);
@@ -2696,11 +2788,11 @@ Telegram DM: @Indian_Hacker_rAM
         const editedImage = await requestPhotoEdit(currentFile, editInstruction);
         const outHtml = `
           <div class="media-card">
-            <img src="${editedImage}" alt="OpenAI edited photo" />
-            <a class="download" href="${editedImage}" download="ram-gpt-openai-photo.png">Download Edited Photo</a>
+            <img src="${editedImage}" alt="AI edited photo" />
+            <a class="download" href="${editedImage}" download="ram-gpt-ai-photo.png">Download Edited Photo</a>
           </div>
-          <div class="tick-badge">✓ OpenAI Photo Edit Complete</div>`;
-        addMessage("assistant", outHtml, "OpenAI photo edit: " + editInstruction, true);
+          <div class="tick-badge">✓ AI Photo Edit Complete</div>`;
+        addMessage("assistant", outHtml, "AI photo edit: " + editInstruction, true);
         return;
       }
 
@@ -2711,12 +2803,13 @@ Telegram DM: @Indian_Hacker_rAM
       let res;
       if (currentFile && currentFile.type && currentFile.type.startsWith("image/")) {
         const screenshotPrompt = text
-          ? `${text}\n\nIs screenshot/photo mein jo bhi problem, error ya text dikh raha hai usko samajh kar direct fix batayein.`
-          : "Is screenshot/photo mein jo bhi problem, error ya text dikh raha hai usko samajh kar direct fix batayein.";
+          ? `${text}\n\nIs screenshot/photo mein jo bhi error, problem ya text dikh raha hai usko achhi tarah samajh kar: 1) Exact error kya hai, 2) Kyun aaya hai, aur 3) A-to-Z step-by-step solution batayein.`
+          : "Is screenshot/photo mein jo bhi error, problem ya text dikh raha hai usko achhi tarah samajh kar: 1) Exact error kya hai, 2) Kyun aaya hai, aur 3) A-to-Z step-by-step solution batayein.";
         const fd = new FormData();
         fd.append("prompt", screenshotPrompt);
         fd.append("image", currentFile);
         fd.append("messages", JSON.stringify(recentHistory));
+        fd.append("systemPrompt", EMOTIONAL_SYSTEM_PROMPT);
         res = await fetch("/api/chat", { method: "POST", signal: aborter.signal, body: fd });
       } else {
         res = await fetch("/api/chat", {
@@ -2725,7 +2818,8 @@ Telegram DM: @Indian_Hacker_rAM
           signal: aborter.signal,
           body: JSON.stringify({
             prompt: text || (currentFile ? `Uploaded file: ${currentFile.name}` : ""),
-            messages: recentHistory
+            messages: recentHistory,
+            systemPrompt: EMOTIONAL_SYSTEM_PROMPT
           })
         });
       }
@@ -2774,14 +2868,12 @@ Telegram DM: @Indian_Hacker_rAM
                 if (assistantModeActive) {
                   setDockState("thinking", "Assistant • Jawab aa raha hai...", stripEmojisAndSymbols(fullText).slice(0, 90));
                 }
-                window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+                scrollToLatest(false);
               }
             } catch (_) {}
           }
         }
 
-        // Flush any final UTF-8 bytes and the last SSE line (some servers
-        // may close without a trailing newline).
         lineBuf += decoder.decode();
         if (lineBuf.trim().startsWith("data:")) {
           const rawData = lineBuf.trim().slice(5).trim();
@@ -2790,7 +2882,10 @@ Telegram DM: @Indian_Hacker_rAM
               const parsed = JSON.parse(rawData);
               if (parsed.error) streamError = String(parsed.error);
               const piece = parsed.content ?? parsed.reply ?? parsed.delta ?? "";
-              if (piece) fullText += String(piece);
+              if (piece) {
+                fullText += String(piece);
+                targetEl.innerHTML = renderMarkdown(fullText);
+              }
             } catch (_) {}
           }
         }
@@ -2823,10 +2918,11 @@ Telegram DM: @Indian_Hacker_rAM
       const parentArticle = targetEl.closest(".msg");
       if (parentArticle) parentArticle.dataset.raw = fullText;
       saveMessageToActiveSession("assistant", renderMarkdown(fullText), fullText);
+      scrollToLatest(true);
 
       if (assistantModeActive && !assistantHidden && fullText.trim() && !fullText.startsWith("Koi jawab nahi aaya.") && !fullText.startsWith("Error:")) {
         const cleanSpoken = cleanTextForSpeech(fullText, null);
-        setDockState("speaking", "Assistant • Bol raha hai...", cleanSpoken.slice(0, 90));
+        setDockState("speaking", "Assistant • Bol raha hoon...", cleanSpoken.slice(0, 90));
         speakMessageText(cleanSpoken, null, () => {
           if (assistantModeActive && !assistantHidden && !busy) {
             startLiveListening();
@@ -2851,9 +2947,24 @@ Telegram DM: @Indian_Hacker_rAM
   function syncKeyboardViewport() {
     if (!composerWrapEl) return;
     const vv = window.visualViewport;
-    if (!vv) { composerWrapEl.style.bottom = "0px"; return; }
-    const kbHeight = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    let kbHeight = 0;
+    if (vv) {
+      kbHeight = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    }
     composerWrapEl.style.bottom = kbHeight + "px";
+
+    const composerHeight = composerWrapEl.getBoundingClientRect().height || 68;
+    if (mainScrollArea) {
+      mainScrollArea.style.paddingBottom = (kbHeight + composerHeight + 24) + "px";
+    }
+
+    if (document.activeElement === promptEl || kbHeight > 40) {
+      setTimeout(() => {
+        try {
+          promptEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (_) {}
+      }, 60);
+    }
   }
 
   if (window.visualViewport) {
@@ -2861,8 +2972,14 @@ Telegram DM: @Indian_Hacker_rAM
     window.visualViewport.addEventListener("scroll", syncKeyboardViewport);
   }
   window.addEventListener("resize", syncKeyboardViewport);
-  promptEl.addEventListener("focus", () => { syncKeyboardViewport(); setTimeout(syncKeyboardViewport, 120); });
-  promptEl.addEventListener("blur", () => { setTimeout(syncKeyboardViewport, 120); });
+  promptEl.addEventListener("focus", () => {
+    syncKeyboardViewport();
+    setTimeout(syncKeyboardViewport, 120);
+    setTimeout(syncKeyboardViewport, 320);
+  });
+  promptEl.addEventListener("blur", () => {
+    setTimeout(syncKeyboardViewport, 140);
+  });
 
   $("#sendBtn").addEventListener("click", () => sendMessage(false));
   $("#stopBtn").addEventListener("click", () => aborter?.abort());
@@ -2876,7 +2993,7 @@ Telegram DM: @Indian_Hacker_rAM
 
   promptEl.addEventListener("input", () => {
     promptEl.style.height = "auto";
-    promptEl.style.height = Math.min(promptEl.scrollHeight, 92) + "px";
+    promptEl.style.height = Math.min(promptEl.scrollHeight, 96) + "px";
     syncActionButtons();
     syncKeyboardViewport();
   });
