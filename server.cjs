@@ -29,10 +29,10 @@ function writeSse(res, payload) {
   res.write(`data: ${JSON.stringify(payload)}\n\n`);
 }
 
-function extractDeltaText(parsed) {
+function extractTextFromPayload(parsed) {
   if (!parsed || typeof parsed !== "object") return "";
   if (parsed.error) {
-    throw new Error(typeof parsed.error === "string" ? parsed.error : (parsed.error.message || "Groq stream error"));
+    throw new Error(typeof parsed.error === "string" ? parsed.error : (parsed.error.message || "Groq error"));
   }
   const choice = parsed.choices?.[0];
   if (!choice) return "";
@@ -118,60 +118,65 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
       })
     });
 
+    const rawBodyText = await groqRes.text().catch(() => "");
+
     if (!groqRes.ok) {
-      const errText = await groqRes.text().catch(() => "Groq API error");
-      writeSse(res, { error: errText.slice(0, 300) });
+      let errMsg = rawBodyText || "Groq API error";
+      try {
+        const errJson = JSON.parse(rawBodyText);
+        errMsg = errJson.error?.message || errJson.error || errMsg;
+      } catch (_) {}
+      writeSse(res, { error: String(errMsg).slice(0, 300) });
+      writeSse(res, { done: true });
       return res.end();
     }
 
-    const reader = groqRes.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let buffer = "";
     let sentAnyText = false;
+    const lines = rawBodyText.split(/\r?\n/);
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
+    for (const rawLine of lines) {
+      const trimmed = rawLine.trim();
+      if (!trimmed.startsWith("data:")) continue;
+      const dataStr = trimmed.slice(5).trim();
+      if (!dataStr || dataStr === "[DONE]") continue;
 
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line.startsWith("data:")) continue;
-        const dataStr = line.slice(5).trim();
-        if (!dataStr) continue;
-        if (dataStr === "[DONE]") {
-          if (!sentAnyText) {
-            writeSse(res, { error: "Groq ne empty response bheja." });
-          }
+      try {
+        const parsed = JSON.parse(dataStr);
+        const textChunk = extractTextFromPayload(parsed);
+        if (textChunk) {
+          sentAnyText = true;
+          writeSse(res, { content: textChunk });
+        }
+      } catch (parseErr) {
+        if (parseErr.message && !parseErr.message.includes("JSON")) {
+          writeSse(res, { error: parseErr.message });
           writeSse(res, { done: true });
           return res.end();
-        }
-        try {
-          const parsed = JSON.parse(dataStr);
-          const chunkText = extractDeltaText(parsed);
-          if (chunkText) {
-            sentAnyText = true;
-            writeSse(res, { content: chunkText });
-          }
-        } catch (parseErr) {
-          if (parseErr.message && !parseErr.message.includes("JSON")) {
-            writeSse(res, { error: parseErr.message });
-            return res.end();
-          }
         }
       }
     }
 
-    if (!sentAnyText) {
-      writeSse(res, { error: "Stream khatam hua par koi text chunk nahi mila." });
+    // Fallback if server returned non-SSE JSON
+    if (!sentAnyText && rawBodyText.trim()) {
+      try {
+        const singleJson = JSON.parse(rawBodyText);
+        const fallbackText = extractTextFromPayload(singleJson);
+        if (fallbackText) {
+          sentAnyText = true;
+          writeSse(res, { content: fallbackText });
+        }
+      } catch (_) {}
     }
+
+    if (!sentAnyText) {
+      writeSse(res, { error: "Groq se koi text chunk nahi aaya." });
+    }
+
     writeSse(res, { done: true });
     res.end();
   } catch (err) {
     if (err.name !== "AbortError") {
-      writeSse(res, { error: err.message || "Stream failed" });
+      writeSse(res, { error: err.message || "Chat failed" });
     }
     res.end();
   }
