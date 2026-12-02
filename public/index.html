@@ -1027,6 +1027,7 @@
         <div id="plusMenu" class="plus-menu">
           <button id="cameraActionBtn" class="menu-item" type="button"><span class="menu-icon">📷</span><span>Camera</span></button>
           <button id="galleryActionBtn" class="menu-item" type="button"><span class="menu-icon">🖼️</span><span>Photos</span></button>
+          <button class="menu-item" type="button" data-mode="ai-photo-edit"><span class="menu-icon">✨</span><span>AI Photo Edit</span></button>
           <button id="fileUploadBtn" class="menu-item" type="button"><span class="menu-icon">📁</span><span>Files</span></button>
           <button id="videoEditActionBtn" class="menu-item" type="button"><span class="menu-icon">🎬</span><span>Video Editing</span></button>
         </div>
@@ -1485,8 +1486,18 @@
   }
 
   $("#modeCycleBtn").addEventListener("click", () => { switchMode("chat", true); });
-  $("#chatTabBtn").addEventListener("click", () => { $("#chatTabBtn").classList.add("active"); $("#workTabBtn").classList.remove("active"); switchMode("chat", true); promptEl.placeholder = "Ask RAM GPT..."; });
-  $("#workTabBtn").addEventListener("click", () => { $("#workTabBtn").classList.add("active"); $("#chatTabBtn").classList.remove("active"); switchMode("chat", true); promptEl.placeholder = "Describe the work you want RAM GPT to help with..."; });
+  $("#chatTabBtn").addEventListener("click", () => {
+    $("#chatTabBtn").classList.add("active");
+    $("#workTabBtn").classList.remove("active");
+    switchMode("chat", true);
+    promptEl.placeholder = "Ask RAM GPT...";
+  });
+  $("#workTabBtn").addEventListener("click", () => {
+    $("#workTabBtn").classList.add("active");
+    $("#chatTabBtn").classList.remove("active");
+    switchMode("chat", true);
+    promptEl.placeholder = "Describe the work you want RAM GPT to help with...";
+  });
 
   function triggerGalleryPicker() { closeMenu(); galleryInput.click(); }
   function triggerFileUpload() { closeMenu(); anyFileInput.click(); }
@@ -1562,11 +1573,20 @@
   });
 
   $("#cameraActionBtn").addEventListener("click", openCameraModal);
-  $("#videoEditActionBtn").addEventListener("click", () => { closeMenu(); switchMode("video-edit", false); anyFileInput.click(); });
+  $("#videoEditActionBtn").addEventListener("click", () => {
+    closeMenu();
+    switchMode("video-edit", false);
+    anyFileInput.click();
+  });
   $("#galleryActionBtn").addEventListener("click", triggerGalleryPicker);
   $("#fileUploadBtn").addEventListener("click", triggerFileUpload);
   document.querySelectorAll(".menu-item[data-mode]").forEach(btn => {
-    btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+    btn.addEventListener("click", () => {
+      switchMode(btn.dataset.mode);
+      if (btn.dataset.mode === "ai-photo-edit" && !selectedFile) {
+        galleryInput.click();
+      }
+    });
   });
 
   $("#camSwitchBtn").addEventListener("click", flipCamera);
@@ -2233,83 +2253,6 @@
     syncActionButtons();
   }
 
-  function loadImageElement(srcUrl) {
-    return new Promise((resolve, reject) => {
-      if (!srcUrl) return resolve(null);
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error("Image load failed"));
-      img.src = srcUrl;
-    });
-  }
-
-  async function buildFramePreview(promptText, fileObj, dataUrl) {
-    const sourceImg = (fileObj && fileObj.type && fileObj.type.startsWith("image/") && dataUrl)
-      ? await loadImageElement(dataUrl)
-      : null;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = sourceImg ? (sourceImg.naturalWidth || 800) : 800;
-    canvas.height = sourceImg ? (sourceImg.naturalHeight || 800) : 800;
-    const ctx = canvas.getContext("2d");
-
-    const rawPrompt = String(promptText || "").trim();
-    const lower = rawPrompt.toLowerCase();
-
-    if (sourceImg && !rawPrompt) {
-      ctx.drawImage(sourceImg, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/png");
-    }
-
-    let filterCss = "none";
-    if (/neon|cyber|gaming|glow|rgb/i.test(lower)) filterCss = "contrast(1.25) saturate(1.55) brightness(1.05)";
-    else if (/vintage|retro|old|film|sepia|warm|sunset/i.test(lower)) filterCss = "sepia(0.55) contrast(1.1) saturate(1.25)";
-    else if (/dark|night|shadow|moody/i.test(lower)) filterCss = "brightness(0.85) contrast(1.3) saturate(1.15)";
-    else if (/bw|black\s*and\s*white|grayscale|mono/i.test(lower)) filterCss = "grayscale(1) contrast(1.2)";
-    else if (/blur/i.test(lower)) filterCss = "blur(4px)";
-
-    if (!sourceImg) {
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#0b1122");
-      grad.addColorStop(0.5, "#1d2747");
-      grad.addColorStop(1, "#091826");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    } else {
-      ctx.save();
-      ctx.filter = filterCss;
-      ctx.drawImage(sourceImg, 0, 0, canvas.width, canvas.height);
-      ctx.restore();
-    }
-
-    if (/neon|cyber|gaming|glow|border|rgb/i.test(lower)) {
-      const borderW = Math.max(6, Math.round(Math.min(canvas.width, canvas.height) * 0.015));
-      const borderGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      borderGrad.addColorStop(0, "#ff2a5f");
-      borderGrad.addColorStop(0.5, "#00d9f5");
-      borderGrad.addColorStop(1, "#b517ff");
-      ctx.strokeStyle = borderGrad;
-      ctx.lineWidth = borderW;
-      ctx.strokeRect(borderW, borderW, canvas.width - borderW * 2, canvas.height - borderW * 2);
-    }
-
-    if (rawPrompt) {
-      const barH = Math.max(68, Math.round(canvas.height * 0.12));
-      const yPos = canvas.height - barH;
-      ctx.fillStyle = "rgba(8, 11, 19, 0.85)";
-      ctx.fillRect(0, yPos, canvas.width, barH);
-
-      const fontSize = Math.max(22, Math.round(barH * 0.4));
-      ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(rawPrompt.slice(0, 50), canvas.width / 2, yPos + barH * 0.5);
-    }
-
-    return canvas.toDataURL("image/png");
-  }
-
   function createWavAudioUrl(labelText) {
     const sampleRate = 22050;
     const duration = 1.5;
@@ -2540,10 +2483,11 @@ startxref
     if (file) fd.append("image", file, file.name || "photo.png");
     fd.append("prompt", promptText);
     const response = await fetch("/api/image", { method: "POST", signal: aborter?.signal, body: fd });
-    if (!response.ok) throw new Error(await readErrorMessage(response, "Photo editing failed. Check HF_TOKEN on the server."));
+    if (!response.ok) throw new Error(await readErrorMessage(response, "Photo editing failed. Check token/API configuration on the server."));
     const result = await response.json();
-    if (!result.image) throw new Error("Image service did not return an edited image.");
-    return result.image;
+    const imgOut = result.image || result.url || result.output || "";
+    if (!imgOut) throw new Error("Image service did not return an edited image.");
+    return imgOut;
   }
 
   async function sendMessage(fromVoice = false) {
@@ -2583,7 +2527,7 @@ Telegram DM: @Indian_Hacker_rAM
       syncActionButtons();
       addMessage("user", `<p>${escapeHTML(text)}</p>`, text, true);
       addMessage("assistant", renderMarkdown(replyText), replyText, true);
-      if (assistantModeActive) {
+      if (assistantModeActive || fromVoice) {
         setDockState("speaking", "Assistant • Bol raha hai...", "RAM GPT creator info");
         speakMessageText(cleanTextForSpeech(replyText, null), null, () => {
           if (assistantModeActive && !assistantHidden) startLiveListening();
@@ -2646,11 +2590,12 @@ Telegram DM: @Indian_Hacker_rAM
       }
 
       if (currentMode === "photo-to-video") {
-        const frame = await buildFramePreview(text, currentFile, currentDataUrl);
+        const previewSrc = (currentFile && currentFile.type && currentFile.type.startsWith("image/") && currentDataUrl)
+          ? currentDataUrl
+          : "";
         const outHtml = `
           <div class="media-card">
-            <img src="${frame}" alt="Photo to video frame" />
-            <a class="download" href="${frame}" download="ram-gpt-photo-to-video.png">Download Frame</a>
+            ${previewSrc ? `<img src="${previewSrc}" alt="Photo preview" />` : `<p><code>${escapeHTML(text || currentFile?.name || "Photo to video")}</code></p>`}
           </div>
           <div class="tick-badge">✓ Done</div>`;
         addMessage("assistant", outHtml, text || "Photo to video", true);
@@ -2696,11 +2641,11 @@ Telegram DM: @Indian_Hacker_rAM
         const editedImage = await requestPhotoEdit(currentFile, editInstruction);
         const outHtml = `
           <div class="media-card">
-            <img src="${editedImage}" alt="OpenAI edited photo" />
-            <a class="download" href="${editedImage}" download="ram-gpt-openai-photo.png">Download Edited Photo</a>
+            <img src="${editedImage}" alt="Edited photo" />
+            <a class="download" href="${editedImage}" download="ram-gpt-edited-photo.png">Download Edited Photo</a>
           </div>
-          <div class="tick-badge">✓ OpenAI Photo Edit Complete</div>`;
-        addMessage("assistant", outHtml, "OpenAI photo edit: " + editInstruction, true);
+          <div class="tick-badge">✓ Photo Edit Complete</div>`;
+        addMessage("assistant", outHtml, "Photo edit: " + editInstruction, true);
         return;
       }
 
@@ -2780,8 +2725,6 @@ Telegram DM: @Indian_Hacker_rAM
           }
         }
 
-        // Flush any final UTF-8 bytes and the last SSE line (some servers
-        // may close without a trailing newline).
         lineBuf += decoder.decode();
         if (lineBuf.trim().startsWith("data:")) {
           const rawData = lineBuf.trim().slice(5).trim();
